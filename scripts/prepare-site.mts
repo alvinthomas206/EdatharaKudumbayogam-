@@ -69,7 +69,11 @@ for (const file of [...staticFiles, ...photos]) {
 const browserDir = join(project, 'src', 'browser');
 for (const file of await readdir(browserDir)) {
     if (!file.endsWith('.ts') || file.endsWith('.d.ts')) continue;
-    const { outputText } = ts.transpileModule(await readFile(join(browserDir, file), 'utf8'), {
+    const source = await readFile(join(browserDir, file), 'utf8');
+    const browserSource = file === 'firebase-project.ts'
+        ? source.replace('process.env.NEXT_PUBLIC_FIREBASE_API_KEY', () => JSON.stringify(process.env.NEXT_PUBLIC_FIREBASE_API_KEY ?? ''))
+        : source;
+    const { outputText } = ts.transpileModule(browserSource, {
         fileName: file,
         compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, rewriteRelativeImportExtensions: true }
     });

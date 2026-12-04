@@ -30,10 +30,11 @@ Open [localhost:3000](http://localhost:3000). The build prepares the page templa
 
 Firebase Authentication manages accounts. Firestore stores member profiles, relationships, messages, and archive metadata. The browser configuration in `src/browser/firebase-project.ts` points to the existing Edathara project. Use a separate Firebase project for development that involves test signups or data changes.
 
-Copy `.env.example` to `.env.local` for local server settings. Configure these through the hosting environment when deploying.
+Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_FIREBASE_API_KEY` to the web API key from Firebase Project Settings. Configure these through the hosting environment when deploying.
 
 | Setting | Purpose |
 | --- | --- |
+| `NEXT_PUBLIC_FIREBASE_API_KEY` | Required for Firebase sign-in and data access. Set it before building. The browser receives this key. |
 | `SUPABASE_STORAGE_SECRET_KEY` | Server-only Supabase secret for uploads and downloads. Family Archives uses the private `family-archive` bucket. |
 | `FIREBASE_WEB_API_KEY` | Optional server override for the configured Firebase project's web API key. |
 | `CONTACT_WRITER_EMAIL`, `CONTACT_WRITER_PASSWORD`, `CONTACT_RATE_SECRET` | Credentials for the authorized contact-form writer and a rate-limit secret of at least 32 characters. |

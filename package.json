@@ -7,7 +7,7 @@
     "node": ">=22.18.0"
   },
   "scripts": {
-    "prepare:site": "node scripts/prepare-site.mts",
+    "prepare:site": "node --env-file-if-exists=.env.local scripts/prepare-site.mts",
     "dev": "npm run prepare:site && next dev",
     "build": "npm run prepare:site && next build",
     "start": "next start",

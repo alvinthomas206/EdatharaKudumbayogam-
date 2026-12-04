@@ -1,5 +1,5 @@
 export const firebaseProject = {
-    apiKey: 'AIzaSyBKGGsmIAFTwQ7q5HEmges_4_P9w8jQcBI',
+    apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY ?? '',
     authDomain: 'edathara-1ebcb.firebaseapp.com',
     databaseURL: 'https://edathara-1ebcb-default-rtdb.firebaseio.com',
     projectId: 'edathara-1ebcb',
