@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Edathara Kudumbayogam — Website Launch</title>
+<style>
+:root{--maroon:#8f211b;--green:#078b45;--gold:#e8c46b;--cream:#fff8e8}
+*{box-sizing:border-box} html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#020403;color:white;font-family:Georgia,"Times New Roman",serif}
+#stage{position:fixed;inset:0;display:grid;place-items:center;background:
+radial-gradient(circle at 50% 45%,rgba(7,139,69,.18),transparent 32%),
+radial-gradient(circle at 50% 50%,#102016 0,#050806 45%,#000 80%);}
+#stage:before{content:"";position:absolute;inset:0;opacity:.15;background-image:
+linear-gradient(30deg,transparent 48%,rgba(232,196,107,.15) 49%,rgba(232,196,107,.15) 51%,transparent 52%);
+background-size:48px 48px;mask-image:radial-gradient(circle,#000,transparent 72%)}
+.start{z-index:10;text-align:center;transition:.8s}
+.start h1{font-size:clamp(30px,5vw,70px);letter-spacing:.08em;margin:.15em;color:var(--cream)}
+.start p{letter-spacing:.35em;color:var(--gold);font-size:clamp(11px,1.4vw,18px)}
+button{margin-top:35px;padding:17px 42px;border:1px solid var(--gold);border-radius:999px;background:rgba(232,196,107,.08);color:var(--gold);font-weight:700;letter-spacing:.2em;cursor:pointer;font-size:16px;box-shadow:0 0 35px rgba(232,196,107,.12);transition:.25s}
+button:hover{background:var(--gold);color:#151009;transform:scale(1.04)}
+.scene{position:absolute;inset:0;display:grid;place-items:center;opacity:0;pointer-events:none;text-align:center}
+.scene.show{animation:sceneIn 1.2s forwards}.scene.hide{animation:sceneOut .8s forwards}
+@keyframes sceneIn{to{opacity:1}} @keyframes sceneOut{to{opacity:0;transform:scale(1.04)}}
+.legacy{font-size:clamp(28px,4vw,58px);font-weight:400;letter-spacing:.05em;text-shadow:0 0 30px rgba(232,196,107,.25)}
+.legacy span{display:block;margin-top:18px;font:14px Arial,sans-serif;letter-spacing:.45em;color:var(--gold);text-transform:uppercase}
+.tree{width:min(720px,80vw);height:50vh;position:relative}
+.trunk{position:absolute;left:50%;bottom:0;width:5px;height:0;background:linear-gradient(var(--gold),var(--maroon));box-shadow:0 0 16px var(--gold);animation:growTrunk 2s forwards}
+.branch{position:absolute;height:3px;width:0;background:var(--gold);transform-origin:left;box-shadow:0 0 12px rgba(232,196,107,.8);animation:growBranch 1.5s forwards}
+.b1{left:50%;bottom:36%;transform:rotate(-145deg);animation-delay:.6s}.b2{left:50%;bottom:48%;transform:rotate(-35deg);animation-delay:.8s}
+.b3{left:50%;bottom:62%;transform:rotate(-155deg);animation-delay:1s}.b4{left:50%;bottom:72%;transform:rotate(-22deg);animation-delay:1.2s}
+@keyframes growTrunk{to{height:72%}} @keyframes growBranch{to{width:32%}}
+.dot{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 20px var(--gold);animation:pulse 1s infinite alternate}
+@keyframes pulse{to{transform:scale(1.7);opacity:.65}}
+.logoWrap img{width:min(360px,60vw);max-height:55vh;object-fit:contain;filter:drop-shadow(0 0 25px rgba(232,196,107,.28));animation:logoReveal 2s ease-out both}
+@keyframes logoReveal{from{opacity:0;transform:scale(.65);filter:blur(15px)}to{opacity:1;transform:scale(1);filter:drop-shadow(0 0 25px rgba(232,196,107,.28))}}
+.tagline{margin-top:18px;color:var(--gold);font:clamp(12px,1.5vw,18px) Arial,sans-serif;letter-spacing:.18em}
+.count{font:700 clamp(130px,25vw,320px) Arial,sans-serif;color:var(--gold);text-shadow:0 0 70px rgba(232,196,107,.45);animation:countPop .85s ease-out}
+@keyframes countPop{0%{opacity:0;transform:scale(1.7)}35%{opacity:1;transform:scale(.9)}100%{opacity:1;transform:scale(1)}}
+.flash{position:fixed;inset:0;background:#fff6c9;opacity:0;pointer-events:none;z-index:50}
+.flash.go{animation:flash .9s ease-out}@keyframes flash{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+.final h1{font-size:clamp(34px,6vw,82px);margin:.1em;color:var(--cream);letter-spacing:.06em}
+.final h2{font:700 clamp(18px,2.4vw,34px) Arial,sans-serif;color:var(--gold);letter-spacing:.22em}
+.final .url{margin-top:28px;font:clamp(14px,1.8vw,22px) Arial,sans-serif;letter-spacing:.12em;color:#bce6c9}
+.final img{width:min(180px,30vw);max-height:28vh;object-fit:contain}
+.skip{position:fixed;right:20px;bottom:18px;z-index:60;color:#aaa;font:12px Arial,sans-serif;cursor:pointer;display:none}
+.particle{position:fixed;width:3px;height:3px;background:var(--gold);border-radius:50%;pointer-events:none;animation:rise linear forwards;opacity:.7}
+@keyframes rise{from{transform:translateY(105vh) scale(.5)}to{transform:translateY(-10vh) scale(1.4);opacity:0}}
+</style>
+    <meta name="theme-color" content="#800000">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/edathara-192.png">
+    <script src="js/pwa.js" defer></script>
+</head>
+<body>
+<div id="stage">
+  <div class="start" id="start">
+    <p>EDATHARA FAMILY PRESENTS</p>
+    <h1>Our Digital Home</h1>
+    <button id="launch">LAUNCH WEBSITE</button>
+  </div>
+
+  <div class="scene" id="legacy"><div class="legacy">A legacy built through generations…<span>One Family • One Story • One Future</span></div></div>
+
+  <div class="scene" id="tree"><div class="tree">
+    <div class="trunk"></div><div class="branch b1"></div><div class="branch b2"></div><div class="branch b3"></div><div class="branch b4"></div>
+    <i class="dot" style="left:18%;top:43%"></i><i class="dot" style="left:78%;top:45%"></i><i class="dot" style="left:20%;top:27%"></i><i class="dot" style="left:72%;top:20%"></i><i class="dot" style="left:49.5%;top:8%"></i>
+  </div></div>
+
+  <div class="scene logoWrap" id="logo"><div><img src="edathara-logo.png" alt="Edathara Family"><div class="tagline">PRESERVING OUR PAST • CONNECTING OUR PRESENT • BUILDING OUR FUTURE</div></div></div>
+  <div class="scene" id="count"><div class="count" id="num">3</div></div>
+
+  <div class="scene final" id="final"><div>
+    <img src="edathara-logo.png" alt="">
+    <h1>EDATHARA KUDUMBAYOGAM</h1>
+    <h2>OUR DIGITAL HOME IS NOW LIVE</h2>
+    <div class="url">www.edatharakudumbayogam.com</div>
+  </div></div>
+</div>
+<div class="flash" id="flash"></div>
+<div class="skip" id="skip">SKIP →</div>
+<script>
+const $=id=>document.getElementById(id), wait=ms=>new Promise(r=>setTimeout(r,ms));
+function show(id){$(id).classList.remove('hide');$(id).classList.add('show')}
+function hide(id){$(id).classList.add('hide')}
+function particles(){
+  for(let i=0;i<45;i++) setTimeout(()=>{
+    let p=document.createElement('i'); p.className='particle';
+    p.style.left=Math.random()*100+'vw'; p.style.animationDuration=(4+Math.random()*5)+'s';
+    p.style.animationDelay=Math.random()+'s'; document.body.appendChild(p); setTimeout(()=>p.remove(),10000);
+  },i*100);
+}
+async function run(){
+  $('start').style.opacity=0; $('start').style.pointerEvents='none'; $('skip').style.display='block'; particles();
+  await wait(700); show('legacy'); await wait(3500); hide('legacy');
+  await wait(700); show('tree'); await wait(3800); hide('tree');
+  await wait(600); show('logo'); await wait(4200); hide('logo');
+  await wait(700); show('count');
+  for(let n=3;n>=1;n--){ $('num').textContent=n; $('num').style.animation='none'; void $('num').offsetWidth; $('num').style.animation='countPop .85s ease-out'; await wait(1000); }
+  hide('count'); $('flash').classList.add('go'); await wait(350); show('final');
+  await wait(4500); goSite();
+}
+function goSite(){ location.href='https://www.edatharakudumbayogam.com/'; }
+$('launch').onclick=async()=>{ try{await document.documentElement.requestFullscreen()}catch(e){} run(); };
+$('skip').onclick=goSite;
+document.addEventListener('keydown',e=>{if(e.key==='Escape') $('skip').style.display='block'; if(e.key==='Enter' && $('start').style.opacity!=='0') $('launch').click();});
+</script>
+</body>
+</html>

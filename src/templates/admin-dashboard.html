@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-gray-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Edathara Kudumbayogam</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="logo.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="member-profile-card.css?v=20261202-profile-back">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { theme: { extend: { colors: { maroon: '#800000', gold: '#FFD700', darkgreen: '#006400' }, fontFamily: { sans: ['Poppins', 'sans-serif'], heading: ['Outfit', 'sans-serif'] } } } }
+    </script>
+    <style>
+        body { font-family: 'Poppins', sans-serif; }
+        h1, h2, h3, h4, h5, h6 { font-family: 'Outfit', sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        #page-loader { position: fixed; inset: 0; background-color: #f3f4f6; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .sidebar-item.active { background-color: #800000; color: white; }
+        .sidebar-item.active i { color: #FFD700; }
+        .image-upload-preview { background-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 24 24" fill="%239ca3af" xmlns="http://www.w3.org/2000/svg"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zm-5.04-6.71l-2.75 3.54-1.96-2.36L6.5 17h11l-3.54-4.71z"/></svg>'); background-size: 40px; background-repeat: no-repeat; background-position: center; }
+    </style>
+    <meta name="theme-color" content="#800000">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/edathara-192.png">
+    <script src="js/pwa.js" defer></script>
+</head>
+<body class="h-full flex overflow-hidden selection:bg-maroon selection:text-gold text-gray-800">
+
+    <div id="page-loader">
+        <img src="logo.png" alt="Logo" class="h-16 w-auto inline-block object-contain mb-4 animate-pulse">
+        <p class="text-gray-500 font-medium tracking-widest uppercase text-sm">Authenticating Admin...</p>
+    </div>
+
+    <aside id="admin-sidebar" class="w-64 bg-gray-900 text-gray-300 flex-shrink-0 hidden md:flex flex-col border-r border-gray-800 z-20 shadow-2xl md:relative">
+        <div class="h-20 flex items-center px-6 border-b border-gray-800 bg-gray-950">
+            <a href="index.html" class="flex items-center gap-3 group">
+                <img src="logo.png" alt="Logo" class="h-8 w-auto filter brightness-0 invert group-hover:drop-shadow-[0_0_8px_rgba(255,215,0,0.5)] transition-all">
+                <span class="font-heading font-bold text-white tracking-wider text-sm uppercase">Edathara<br><span class="text-gold text-xs">Admin Panel</span></span>
+            </a>
+        </div>
+        <div class="flex-1 overflow-y-auto py-6 px-3 space-y-1 custom-scrollbar">
+            <p class="px-4 text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-2 mt-4">Management Modules</p>
+            <button onclick="switchModule('members')" id="nav-members" class="sidebar-item active w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium hover:bg-gray-800 hover:text-white transition-all">
+                <i class="fa-solid fa-users-gear text-lg w-5 text-center"></i> Members Directory
+            </button>
+            <button onclick="switchModule('announcements')" id="nav-announcements" class="sidebar-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium hover:bg-gray-800 hover:text-white transition-all">
+                <i class="fa-solid fa-bullhorn text-lg w-5 text-center"></i> Announcements
+            </button>
+            <button onclick="switchModule('gallery')" id="nav-gallery" class="sidebar-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium hover:bg-gray-800 hover:text-white transition-all">
+                <i class="fa-solid fa-images text-lg w-5 text-center"></i> Photo Gallery
+            </button>
+            <button onclick="switchModule('messages')" id="nav-messages" class="sidebar-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium hover:bg-gray-800 hover:text-white transition-all">
+                <i class="fa-solid fa-envelope-open-text text-lg w-5 text-center"></i> Messages
+            </button>
+            <button onclick="switchModule('family')" id="nav-family" class="sidebar-item w-full px-4 py-3 rounded-xl text-left text-sm font-medium hover:bg-gray-800 hover:text-white">Family and Events</button>
+            <button type="button" onclick="switchModule('archive')" id="nav-archive" class="sidebar-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium hover:bg-gray-800 hover:text-white transition-all">
+                <i class="fa-solid fa-box-archive text-lg w-5 text-center" aria-hidden="true"></i> Family Archives
+            </button>
+            <button onclick="switchModule('tree')" id="nav-tree" class="sidebar-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium hover:bg-gray-800 hover:text-white">
+                <i class="fa-solid fa-sitemap text-lg w-5 text-center" aria-hidden="true"></i> Family Tree
+            </button>
+        </div>
+        <div class="p-4 border-t border-gray-800">
+            <button id="logout-btn" class="w-full flex items-center justify-center gap-2 px-4 py-2 bg-red-500/10 text-red-400 border border-red-500/20 hover:bg-red-500 hover:text-white rounded-lg text-sm font-bold transition-all">
+                <i class="fa-solid fa-right-from-bracket"></i> Secure Logout
+            </button>
+        </div>
+    </aside>
+
+    <div class="md:hidden fixed top-0 left-0 right-0 h-16 bg-gray-900 border-b border-gray-800 flex items-center justify-between px-4 z-50">
+        <div class="flex items-center gap-2">
+            <img src="logo.png" alt="Logo" class="h-6 filter brightness-0 invert">
+            <span class="font-heading font-bold text-white tracking-wider text-sm uppercase">Admin Panel</span>
+        </div>
+        <button id="mobile-menu-toggle" type="button" aria-label="Admin menu" aria-controls="admin-sidebar" aria-expanded="false" class="min-h-11 min-w-11 rounded-lg text-gray-300 hover:text-white"><span class="text-xl" aria-hidden="true">☰</span></button>
+    </div>
+
+    <div class="flex-1 flex flex-col h-full relative w-full pt-16 md:pt-0">
+        <header class="h-20 bg-white/80 backdrop-blur-md border-b border-gray-200 hidden md:flex items-center justify-between px-8 z-10 sticky top-0 shadow-sm">
+            <div class="flex items-center gap-4">
+                <h1 id="top-title" class="text-2xl font-heading font-bold text-gray-900 tracking-tight">Members Directory Management</h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="text-sm text-gray-500 font-medium" id="current-date"></div>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto bg-gray-50/50 p-4 sm:p-6 lg:p-8 custom-scrollbar relative">
+            
+            <!-- MODULE 1: MEMBERS -->
+            <div id="module-members" class="module-view fade-in">
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 mb-8 overflow-hidden relative">
+                    <div class="absolute top-0 left-0 w-1 bg-maroon h-full"></div>
+                    <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
+                        <h2 class="text-lg font-bold text-gray-900 flex items-center gap-2"><i class="fa-solid fa-user-plus text-maroon"></i> Add New Member</h2>
+                    </div>
+                    <div class="p-6">
+                        <form id="add-member-form" class="space-y-6">
+                            <div class="flex flex-col lg:flex-row gap-8">
+                                <div class="flex-shrink-0 flex flex-col items-center gap-3">
+                                    <div class="w-32 h-32 rounded-full border-2 border-dashed border-gray-300 bg-gray-50 image-upload-preview relative overflow-hidden group cursor-pointer" id="member-photo-preview-container">
+                                        <img id="member-photo-preview" src="" class="w-full h-full object-cover hidden">
+                                        <div class="absolute inset-0 bg-black/50 hidden group-hover:flex items-center justify-center transition-all">
+                                            <i class="fa-solid fa-camera text-white text-xl"></i>
+                                        </div>
+                                    </div>
+                                    <label class="text-xs font-bold text-maroon uppercase tracking-wider cursor-pointer hover:underline">
+                                        Upload Photo
+                                        <input type="file" id="member-photo" class="hidden" accept="image/*" onchange="previewImage(this, 'member-photo-preview')">
+                                    </label>
+                                </div>
+                                
+                                <div class="flex-grow grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+                                    <div class="md:col-span-2">
+                                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1">Full Name</label>
+                                        <input type="text" id="member-name" required class="w-full px-4 py-2.5 rounded-lg bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-maroon/20 focus:border-maroon transition-all text-sm" placeholder="Enter full name">
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1">Family Branch</label>
+                                        <select id="member-branch" required class="w-full px-4 py-2.5 rounded-lg bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-maroon/20 focus:border-maroon transition-all text-sm">
+                                            <option value="">Select Branch...</option>
+                                 <option value="Edathara">Edathara</option>
+                                    <option value="Thanimootil">Thanimootil</option>
+                                    <option value="Naduvilevidu">Naduvilevidu</option>
+                                    <option value="Moolayil">Moolayil</option>
+                                      <option value="Ovelil">Ovelil</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1">Generation</label>
+                                        <select id="member-gen" required class="w-full px-4 py-2.5 rounded-lg bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-maroon/20 focus:border-maroon transition-all text-sm">
+                                                                                <option value="1st Generation">1st Generation</option><option value="2nd Generation">2nd Generation</option>
+                                    <option value="3rd Generation">3rd Generation</option><option value="4th Generation">4th Generation</option>
+                                    <option value="5th Generation">5th Generation</option><option value="6th Generation">6th Generation</option>
+                                    <option value="7th Generation">7th Generation</option> <option value="8th Generation">8th Generation</option>
+                                                      </select>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1">Phone Number</label>
+                                        <input type="tel" id="member-phone" required class="w-full px-4 py-2.5 rounded-lg bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-maroon/20 focus:border-maroon transition-all text-sm" placeholder="+91 98765 43210">
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1">Email Address</label>
+                                        <input type="email" id="member-email" class="w-full px-4 py-2.5 rounded-lg bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-maroon/20 focus:border-maroon transition-all text-sm" placeholder="email@example.com">
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1">Date of Birth</label>
+                                        <input type="date" id="member-dob" class="w-full px-4 py-2.5 rounded-lg bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-maroon/20 focus:border-maroon transition-all text-sm text-gray-600">
+                                    </div>
+                                    
+                                    <div class="flex gap-4">
+                                        <div class="flex-1">
+                                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1">Gender</label>
+                                            <select id="member-gender" class="w-full px-4 py-2.5 rounded-lg bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-maroon/20 focus:border-maroon transition-all text-sm">
+                                                <option value="Male">Male</option><option value="Female">Female</option>
+                                            </select>
+                                        </div>
+                                        <div class="flex-1">
+                                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1">Blood Group</label>
+                                            <select id="member-blood" class="w-full px-4 py-2.5 rounded-lg bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-maroon/20 focus:border-maroon transition-all text-sm">
+                                                <option value="O+">O+</option><option value="O-">O-</option><option value="A+">A+</option><option value="A-">A-</option><option value="B+">B+</option><option value="B-">B-</option><option value="AB+">AB+</option><option value="AB-">AB-</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1">Marital Status</label>
+                                        <select id="member-marital" class="w-full px-4 py-2.5 rounded-lg bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-maroon/20 focus:border-maroon transition-all text-sm">
+                                            <option value="Single">Single</option><option value="Married">Married</option><option value="Widowed">Widowed</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1">Occupation</label>
+                                        <input type="text" id="member-occupation" class="w-full px-4 py-2.5 rounded-lg bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-maroon/20 focus:border-maroon transition-all text-sm" placeholder="e.g. Engineer, Doctor">
+                                    </div>
+                                    
+                                    <div class="md:col-span-2">
+                                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1">Address Location</label>
+                                        <input type="text" id="member-address" class="w-full px-4 py-2.5 rounded-lg bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-maroon/20 focus:border-maroon transition-all text-sm" placeholder="City, Country">
+                                    </div>
+                                    <label class="grid gap-1 md:col-span-2">
+                                        <span class="text-xs font-bold uppercase tracking-wide text-gray-700">Country (optional)</span>
+                                        <input id="member-country" autocomplete="country-name" maxlength="64" class="w-full rounded-lg border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm">
+                                    </label>
+                                    
+                                    <div class="md:col-span-2">
+                                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1">About Member</label>
+                                        <textarea id="member-about" rows="3" class="w-full px-4 py-2.5 rounded-lg bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-maroon/20 focus:border-maroon transition-all text-sm resize-none custom-scrollbar" placeholder="Short biography or details..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex justify-end gap-3 pt-4 border-t border-gray-100">
+                                <label class="mr-auto flex items-center gap-2 text-sm text-gray-700"><input id="member-share-details" type="checkbox" checked> Share profile details with approved relatives after approval</label>
+                                <button type="reset" class="px-6 py-2.5 border border-gray-300 text-gray-700 font-medium rounded-xl hover:bg-gray-50 transition-colors text-sm">Clear Form</button>
+                                <button type="submit" id="save-member-btn" class="px-6 py-2.5 bg-maroon text-white font-medium rounded-xl hover:bg-red-800 shadow-md hover:shadow-lg transition-all text-sm flex items-center gap-2"><i class="fa-solid fa-floppy-disk"></i> Save Member</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                    <div class="p-4 sm:p-6 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-gray-50/50">
+                        <h2 class="text-lg font-bold text-gray-900">Member List</h2>
+                        <button type="button" id="refresh-member-listings" class="px-3 py-2 rounded-lg border border-gray-200 text-sm font-semibold text-maroon">Refresh directory from members</button>
+                    </div>
+                    <p id="membership-action-status" class="px-5 text-sm text-gray-700" role="status"></p>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider font-bold">
+                                    <th class="px-6 py-4">Profile</th>
+                                    <th class="px-6 py-4">Branch & Gen</th>
+                                    <th class="px-6 py-4">Email / Phone</th>
+                                    <th class="px-4 py-4">Status</th><th class="px-4 py-4 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="members-table-body" class="divide-y divide-gray-100">
+                                <tr><td colspan="5" class="text-center py-4">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODULE 2: ANNOUNCEMENTS -->
+            <div id="module-announcements" class="module-view hidden fade-in">
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                    <div class="xl:col-span-1">
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden relative sticky top-0">
+                            <div class="absolute top-0 left-0 w-1 bg-gold h-full"></div>
+                            <div class="px-6 py-4 border-b border-gray-100 bg-gray-50/50">
+                                <h2 class="text-lg font-bold text-gray-900 flex items-center gap-2"><i class="fa-solid fa-pen-to-square text-gold"></i> Draft Announcement</h2>
+                            </div>
+                            <div class="p-6">
+                                <form id="add-ann-form" class="space-y-4">
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1">Title</label>
+                                        <input type="text" id="ann-title" required class="w-full px-4 py-2.5 rounded-lg bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-gold/30 focus:border-gold transition-all text-sm" placeholder="Notice heading">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1">Category</label>
+                                        <select id="ann-cat" required class="w-full px-4 py-2.5 rounded-lg bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-gold/30 focus:border-gold transition-all text-sm">
+                                            <option value="General Notice">General Notice</option><option value="Prayer Meeting">Prayer Meeting</option><option value="Obituary">Obituary</option><option value="Event Updates">Event Updates</option>
+                                        </select>
+                                    </div>
+                                    <div class="flex gap-4">
+                                        <div class="flex-1">
+                                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1">Date</label>
+                                            <input type="date" id="ann-date" required class="w-full px-4 py-2.5 rounded-lg bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-gold/30 focus:border-gold transition-all text-sm">
+                                        </div>
+                                        <div class="flex-1">
+                                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1">Priority</label>
+                                            <select id="ann-priority" class="w-full px-4 py-2.5 rounded-lg bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-gold/30 focus:border-gold transition-all text-sm">
+                                                <option value="low">Normal</option>
+                                                <option value="high" class="text-red-600 font-bold">High / Urgent</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1">Description</label>
+                                        <textarea id="ann-desc" required rows="5" class="w-full px-4 py-2.5 rounded-lg bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-gold/30 focus:border-gold transition-all text-sm resize-none custom-scrollbar" placeholder="Detailed content..."></textarea>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1">Attachment (Image/PDF)</label>
+                                        <div class="w-full py-4 border-2 border-dashed border-gray-300 rounded-lg text-center bg-gray-50 hover:bg-gray-100 cursor-pointer transition-colors relative">
+                                            <i class="fa-solid fa-cloud-arrow-up text-2xl text-gray-400 mb-1"></i>
+                                            <p class="text-xs text-gray-500 font-medium">Click or drag file to upload</p>
+                                            <input type="file" id="ann-file" accept="image/jpeg,image/png,image/webp,application/pdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex pt-2">
+                                        <button type="submit" id="save-ann-btn" class="w-full py-2.5 bg-green-600 text-white font-medium rounded-xl hover:bg-green-700 shadow-md transition-colors text-sm flex items-center justify-center gap-2"><i class="fa-solid fa-paper-plane"></i> Publish</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="ann-list" class="xl:col-span-2 space-y-4">
+                        <div class="flex justify-between items-center bg-white p-4 rounded-xl shadow-sm border border-gray-200 mb-2">
+                            <h3 class="font-bold text-gray-900">Published Notices</h3>
+                            <span id="ann-total" class="bg-gray-100 text-gray-600 text-xs px-3 py-1 rounded-full font-bold border border-gray-200">Total: 0</span>
+                        </div>
+                        <div id="ann-cards-container">
+                            <p class="text-center py-4">Loading...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODULE 3: GALLERY -->
+            <div id="module-gallery" class="module-view hidden fade-in">
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 mb-8 p-6 relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-1 bg-darkgreen h-full"></div>
+                    <h2 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2"><i class="fa-solid fa-cloud-arrow-up text-darkgreen"></i> Upload to Gallery</h2>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-1 space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1">Category</label>
+                                <select id="gal-cat" class="w-full px-4 py-2.5 rounded-lg bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-darkgreen/30 focus:border-darkgreen transition-all text-sm">
+                                    <option value="2025 Varshikam">2025 Varshikam</option>
+                                    <option value="Achanu Anumodanam">Achanu Anumodanam</option>
+                                    <option value="Family Meetings">Family Meetings</option>
+                                    <option value="Weddings">Weddings</option>
+                                    <option value="Festivals">Festivals</option>
+                                    <option value="Reunions">Reunions</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1">Event Name</label>
+                                <input type="text" id="gal-event" class="w-full px-4 py-2.5 rounded-lg bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-darkgreen/30 focus:border-darkgreen transition-all text-sm" placeholder="e.g. 2025 Varshikam">
+                            </div>
+                        </div>
+                        
+                        <div class="lg:col-span-2">
+                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1">Select Photos</label>
+                            <div class="w-full h-32 border-2 border-dashed border-darkgreen/40 rounded-xl bg-green-50/50 hover:bg-green-50 flex flex-col items-center justify-center cursor-pointer transition-colors relative">
+                                <i class="fa-solid fa-images text-3xl text-darkgreen/60 mb-2"></i>
+                                <p class="text-sm font-medium text-darkgreen">Drop images here or click to browse</p>
+                                <input type="file" id="gal-files" multiple accept="image/jpeg,image/png,image/webp" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-gray-100">
+                        <button id="upload-gal-btn" class="px-6 py-2.5 bg-darkgreen text-white font-medium rounded-xl hover:bg-green-800 shadow-md hover:shadow-lg transition-all text-sm flex items-center gap-2"><i class="fa-solid fa-upload"></i> Start Upload</button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
+                    <h3 class="font-bold text-gray-900 text-lg mb-6">Manage Existing Photos</h3>
+                    <div id="admin-gallery-grid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                        <p class="col-span-full text-center py-4">Loading...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODULE 4: MESSAGES -->
+            <div id="module-messages" class="module-view hidden fade-in">
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 mb-8 overflow-hidden relative">
+                    <div class="absolute top-0 left-0 w-1 bg-maroon h-full"></div>
+                    <div class="px-6 py-4 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
+                        <h2 class="text-lg font-bold text-gray-900 flex items-center gap-2"><i class="fa-solid fa-envelope-open-text text-maroon"></i> Contact Submissions</h2>
+                        <button onclick="loadMessages()" class="text-sm font-medium text-blue-600 hover:text-blue-800"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+                    </div>
+                    <div class="p-6">
+                        <div id="messages-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <p class="col-span-full text-center py-4">Loading messages...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <section id="module-family" class="module-view hidden p-5 md:p-8 space-y-6">
+                <div class="grid gap-5 lg:grid-cols-2">
+                    <form id="event-admin-form" class="grid gap-3 content-start bg-white border rounded-2xl p-5">
+                        <h2 class="font-bold text-xl">Publish a gathering</h2>
+                        <label class="grid gap-1">Title<input name="title" required maxlength="140" class="border rounded-lg p-2"></label>
+                        <label class="grid gap-1">Title in Malayalam (optional)<input name="titleMl" maxlength="140" class="border rounded-lg p-2"></label>
+                        <label class="grid gap-1">Venue and town<input name="venue" required maxlength="250" class="border rounded-lg p-2"></label>
+                        <label class="grid gap-1">Starts (India time)<input name="starts" type="datetime-local" required class="border rounded-lg p-2"></label>
+                        <label class="grid gap-1">Ends (India time)<input name="ends" type="datetime-local" required class="border rounded-lg p-2"></label>
+                        <button class="bg-maroon text-white rounded-lg min-h-11">Publish gathering</button>
+                        <p id="event-admin-status" role="status"></p>
+                    </form>
+                    <section class="bg-white border rounded-2xl p-5">
+                        <h2 class="font-bold text-xl">Household RSVPs</h2>
+                        <div id="event-admin-rsvps" class="mt-3 space-y-2"></div>
+                    </section>
+                    <form id="tree-admin-form" class="grid gap-3 content-start bg-white border rounded-2xl p-5">
+                        <h2 class="font-bold text-xl">Add a verified relationship</h2>
+                        <label class="grid gap-1">Parent<select id="tree-parent" required class="border rounded-lg p-2"></select></label>
+                        <label class="grid gap-1">Child<select id="tree-child" required class="border rounded-lg p-2"></select></label>
+                        <button class="bg-maroon text-white rounded-lg min-h-11">Add relationship</button>
+                        <p id="tree-admin-status" role="status"></p>
+                        <ul id="tree-admin-links" class="space-y-2"></ul>
+                    </form>
+                    <section class="bg-white border rounded-2xl p-5">
+                        <h2 class="font-bold text-xl">Suggested tree corrections</h2>
+                        <div id="tree-admin-corrections" class="mt-3 space-y-3"></div>
+                    </section>
+                </div>
+            </section>
+            <section id="module-archive" class="module-view hidden p-5 md:p-8" aria-labelledby="archive-upload-title">
+                <div class="grid items-start gap-5 lg:grid-cols-2">
+                    <form id="archive-admin-form" class="grid gap-3 content-start bg-white border rounded-2xl p-5">
+                        <h2 id="archive-upload-title" class="font-bold text-xl">Upload to Family Archives</h2>
+                        <label class="grid gap-1">Type<select name="type" class="border rounded-lg p-2"><option value="minutes">Meeting Minutes</option><option value="album">Private Photo</option><option value="story">Family Story</option></select></label>
+                        <label class="grid gap-1">Title<input name="title" required maxlength="160" class="border rounded-lg p-2"></label>
+                        <label class="grid gap-1">Text or caption<textarea name="description" maxlength="16000" rows="6" class="border rounded-lg p-2"></textarea></label>
+                        <fieldset id="archive-minutes-file" class="space-y-1">
+                            <label for="archive-attachment">Meeting minutes attachment (optional)</label>
+                            <input id="archive-attachment" name="attachment" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.txt,application/pdf,image/jpeg,image/png,image/webp,text/plain" aria-describedby="archive-attachment-help">
+                            <p id="archive-attachment-help" class="text-sm text-gray-600">PDF, JPG, PNG, WebP or TXT, up to 4 MB. You can also enter minutes as text.</p>
+                        </fieldset>
+                        <fieldset id="archive-photo-field" class="gap-1" hidden disabled>
+                            <label class="grid gap-1">Photo (JPG, PNG or WebP)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+                        </fieldset>
+                        <button class="bg-maroon text-white rounded-lg min-h-11">Save archive entry</button>
+                        <p id="archive-admin-status" role="status"></p>
+                    </form>
+                    <section class="bg-white border rounded-2xl p-5">
+                        <h2 class="font-bold text-xl">Private archive entries</h2>
+                        <div id="archive-admin-entries" class="mt-3 space-y-2"></div>
+                    </section>
+                </div>
+            </section>
+            <section id="module-tree" class="module-view hidden p-5 md:p-8">
+                <div class="grid items-start gap-6 xl:grid-cols-2">
+                    <form id="tree-editor-form" class="grid gap-4 rounded-2xl border bg-white p-5 md:p-6">
+                        <h2 id="tree-editor-title" class="font-heading text-2xl font-bold">Add a family member</h2>
+                        <label class="grid gap-1">Full name<input name="name" required maxlength="120" class="rounded-lg border p-3"></label>
+                        <label class="grid gap-1">Name in Malayalam (optional)<input name="nameMl" maxlength="120" class="rounded-lg border p-3"></label>
+                        <div class="grid gap-4 sm:grid-cols-[2fr_1fr]">
+                            <label class="grid gap-1">Branch<input name="branch" list="tree-editor-branches" required maxlength="100" class="w-full rounded-lg border p-3"></label>
+                            <label class="grid gap-1">Generation<input name="generation" type="number" min="1" max="12" step="1" value="1" required class="w-full rounded-lg border p-3"></label>
+                        </div>
+                        <datalist id="tree-editor-branches"></datalist>
+                        <fieldset class="grid gap-3 rounded-xl border p-4">
+                            <legend class="px-1 font-semibold">Relationships</legend>
+                            <label class="grid gap-1">Parent or couple (optional)<select name="parent" class="rounded-lg border bg-white p-3"></select></label>
+                            <label class="grid gap-1">Wife or spouse (optional)<select name="spouse" class="rounded-lg border bg-white p-3"></select></label>
+                            <p class="text-sm text-gray-600">Add each person to the tree first. Parents are one generation earlier, and spouses are in the same generation.</p>
+                        </fieldset>
+                        <label class="grid gap-1">Account email (optional)<input name="email" type="email" maxlength="254" class="rounded-lg border p-3"></label>
+                        <p class="text-sm text-gray-600">Use the email from the member’s account. Their photo appears on the tree if they have enabled photo sharing.</p>
+                        <div class="flex flex-wrap gap-3">
+                            <button id="tree-editor-save" type="submit" class="min-h-11 rounded-lg bg-maroon px-5 font-semibold text-white">Save member</button>
+                            <button id="tree-editor-cancel" type="button" class="min-h-11 rounded-lg border px-4 text-gray-700" hidden>Cancel edit</button>
+                        </div>
+                        <p id="tree-editor-status" role="status"></p>
+                    </form>
+                    <section class="rounded-2xl border bg-white p-5 md:p-6">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <h2 class="font-heading text-2xl font-bold">Tree members</h2>
+                            <a href="family-tree.html" class="inline-flex min-h-11 items-center text-maroon underline">Open family tree</a>
+                        </div>
+                        <label class="mt-3 grid gap-1">Find a tree member<input id="tree-editor-filter" type="search" class="rounded-lg border p-3"></label>
+                        <button id="tree-editor-refresh-photos" type="button" class="mt-3 min-h-11 rounded-lg border px-4 text-maroon">Sync tree profile photos</button>
+                        <p id="tree-editor-summary" class="mt-3 text-sm text-gray-700" role="status"></p>
+                        <ul id="tree-editor-list" class="divide-y"></ul>
+                    </section>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <dialog id="member-sharing-dialog" aria-labelledby="member-sharing-title" class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl p-6 shadow-xl backdrop:bg-gray-900/70">
+        <form id="member-sharing-form" class="space-y-4">
+            <h2 id="member-sharing-title" class="text-xl font-bold">Profile sharing</h2>
+            <p id="member-sharing-name" class="font-semibold text-maroon"></p>
+            <label class="grid gap-1 text-sm font-medium">Country shown in the directory
+                <input id="member-sharing-country" type="text" autocomplete="country-name" maxlength="64" class="min-h-11 rounded-lg border px-3">
+            </label>
+            <fieldset class="space-y-2">
+                <legend class="pb-2 text-sm text-gray-700">Choose what approved relatives can see in the directory and family tree.</legend>
+                <label class="flex gap-2"><input type="checkbox" name="sharePhone"> Phone</label>
+                <label class="flex gap-2"><input type="checkbox" name="shareEmail"> Email</label>
+                <label class="flex gap-2"><input type="checkbox" name="shareAddress"> Full address</label>
+                <label class="flex gap-2"><input type="checkbox" name="sharePersonalDetails"> Date of birth, marital status, and blood group</label>
+                <label class="flex gap-2"><input type="checkbox" name="shareProfileDetails"> Occupation and About</label>
+            </fieldset>
+            <p id="member-sharing-feedback" class="text-sm text-maroon" role="status"></p>
+            <div class="flex justify-end gap-2">
+                <button type="button" id="member-sharing-cancel" class="min-h-11 rounded-lg border px-3">Cancel</button>
+                <button type="submit" class="min-h-11 rounded-lg bg-maroon px-3 font-semibold text-white disabled:opacity-60">Save sharing</button>
+            </div>
+        </form>
+    </dialog>
+    <div id="admin-lightbox-modal" class="fixed inset-0 z-[100] hidden opacity-0 transition-opacity duration-300 flex items-center justify-center">
+        <div class="absolute inset-0 bg-black/95 backdrop-blur-md" onclick="closeAdminModal('lightbox')"></div>
+        <button onclick="closeAdminModal('lightbox')" class="absolute top-6 right-6 text-white/50 hover:text-white text-3xl z-20 transition-colors"><i class="fa-solid fa-times"></i></button>
+        <img id="lightbox-img" src="" class="max-w-[90vw] max-h-[90vh] object-contain relative z-10 shadow-2xl rounded-sm scale-95 transition-transform duration-300">
+    </div>
+    <script type="module">
+        import { addMember, directoryEntry, initialProfileSharing, isAdmin, profileThumbnail, refreshMemberListings, saveProfile, setMembership } from './js/membership.js?v=20261202-chat';
+        import { resetProfileCard, showProfileCard } from './js/profile-dialog.js?v=20261202-profile-back';
+        import { loadArchiveAdmin, loadFamilyTools } from './js/admin-family.js?v=20261204-archive-admin';
+        import { loadTreeEditor } from './js/admin-tree.js?v=tree-feedback';
+        import { escapeHTML, publicHttpsUrl } from './js/public-content.js';
+        import { requestAdminMedia } from './js/admin-media.js';
+        import { auth, db, storage } from './js/firebase-config.js';
+        import { onAuthStateChanged, signOut } from "/vendor/firebase/firebase-auth.js";
+        import { collection, addDoc, getDocs, doc, deleteDoc, updateDoc, query, orderBy } from "/vendor/firebase/firebase-firestore.js";
+        import { ref, uploadBytes, getDownloadURL, deleteObject } from "/vendor/firebase/firebase-storage.js";
+
+        const membershipStatus = document.getElementById('membership-action-status');
+        const sharingDialog = document.getElementById('member-sharing-dialog');
+        const sharingForm = document.getElementById('member-sharing-form');
+        const sharingFields = [...sharingForm.querySelectorAll('input[type="checkbox"]')];
+        const sharingCountry = document.getElementById('member-sharing-country');
+        const sharingFeedback = document.getElementById('member-sharing-feedback');
+        const sharingSubmit = sharingForm.querySelector('button[type="submit"]');
+        const sharingCancel = document.getElementById('member-sharing-cancel');
+        let sharingMember = null;
+
+        sharingCancel.addEventListener('click', () => sharingDialog.close());
+        sharingDialog.addEventListener('cancel', (event) => {
+            if (sharingSubmit.disabled) event.preventDefault();
+        });
+        sharingForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            if (!sharingMember || sharingSubmit.disabled) return;
+            const member = sharingMember;
+            const changes = Object.fromEntries(sharingFields.map((field) => [field.name, field.checked]));
+            changes.country = sharingCountry.value.trim();
+            sharingSubmit.disabled = sharingCancel.disabled = true;
+            sharingFeedback.textContent = 'Saving sharing settings…';
+            try {
+                await saveProfile(member.id, changes);
+                Object.assign(member, changes);
+                if (sharingMember === member) sharingDialog.close();
+                membershipStatus.textContent = 'Profile sharing updated.';
+            } catch (error) {
+                console.error(error);
+                if (sharingMember === member) sharingFeedback.textContent = membershipError(error);
+            } finally {
+                sharingSubmit.disabled = sharingCancel.disabled = false;
+            }
+        });
+
+        document.getElementById('refresh-member-listings').addEventListener('click', async (event) => {
+            const button = event.currentTarget;
+            button.disabled = true;
+            membershipStatus.textContent = 'Refreshing the directory…';
+            try {
+                const count = await refreshMemberListings();
+                membershipStatus.textContent = `Directory refreshed from ${count} Firebase member records.`;
+            } catch (error) {
+                console.error(error);
+                membershipStatus.textContent = 'Unable to finish refreshing the directory. You can try again.';
+            } finally {
+                button.disabled = false;
+            }
+        });
+
+        function membershipError(error) {
+            if (error.code === 'permission-denied') {
+                return 'Firestore denied the membership update. Publish the complete updated rules and verify this account has an administrator record.';
+            }
+            if (error.code === 'unavailable') return 'Firestore is unavailable right now. Try again once the connection is back.';
+            return error.message || 'Unable to update membership.';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const loader = document.getElementById('page-loader');
+            onAuthStateChanged(auth, async (user) => {
+                resetProfileCard();
+                sharingDialog.close();
+                sharingMember = null;
+                if (!user) {
+                    window.location.replace('admin-login.html');
+                    return;
+                }
+                try {
+                    if (!(await isAdmin(user))) {
+                        window.location.replace('members.html');
+                        return;
+                    }
+                    if (auth.currentUser?.uid !== user.uid) return;
+                    loader.remove();
+                    loadAllData();
+                    if (location.hash === '#archive') window.switchModule('archive');
+                } catch (error) {
+                    console.error(error);
+                    loader.textContent = 'Unable to verify administrator access. Reload to try again.';
+                }
+            });
+
+            document.getElementById('current-date').innerText = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            
+            document.getElementById('logout-btn').addEventListener('click', () => {
+                signOut(auth).catch(err => alert("Error logging out"));
+            });
+            
+            const menu = document.getElementById('mobile-menu-toggle');
+            menu.addEventListener('click', () => setAdminMenu(menu.getAttribute('aria-expanded') !== 'true'));
+        });
+
+        function setAdminMenu(open) {
+            const sidebar = document.getElementById('admin-sidebar');
+            sidebar.classList.toggle('hidden', !open);
+            for (const position of ['absolute', 'inset-y-0', 'left-0']) sidebar.classList.toggle(position, open);
+            document.getElementById('mobile-menu-toggle').setAttribute('aria-expanded', String(open));
+        }
+
+        window.switchModule = function(moduleName) {
+            document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active', 'bg-gray-800', 'text-white'));
+            document.getElementById(`nav-${moduleName}`).classList.add('active');
+            document.querySelectorAll('.module-view').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`module-${moduleName}`).classList.remove('hidden');
+            const titles = { 'members': 'Members Directory Management', 'announcements': 'Announcements & Notices', 'gallery': 'Photo Gallery Management', 'messages': 'Contact Messages', 'family': 'Family and Events', 'archive': 'Family Archives', 'tree': 'Family Tree' };
+            document.getElementById('top-title').innerText = titles[moduleName];
+            setAdminMenu(false);
+            if (moduleName === 'family') void loadFamilyTools();
+            if (moduleName === 'archive') {
+                document.querySelector('main').scrollTop = 0;
+                void loadArchiveAdmin();
+            }
+            if (moduleName === 'tree') void loadTreeEditor();
+        };
+
+        window.previewImage = function(input, imgId) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.getElementById(imgId);
+                    img.src = e.target.result; img.classList.remove('hidden');
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        };
+
+        window.openAdminModal = function(type, imgSrc = null) {
+            const modal = document.getElementById(`admin-${type}-modal`);
+            const content = document.getElementById('lightbox-img');
+            if(type === 'lightbox' && imgSrc) content.src = imgSrc;
+            modal.classList.remove('hidden');
+            setTimeout(() => { modal.classList.remove('opacity-0'); if(content) content.classList.remove('scale-95'); }, 10);
+        };
+
+        window.closeAdminModal = function(type) {
+            const modal = document.getElementById(`admin-${type}-modal`);
+            const content = document.getElementById('lightbox-img');
+            modal.classList.add('opacity-0');
+            if(content) content.classList.add('scale-95');
+            setTimeout(() => { modal.classList.add('hidden'); }, 300);
+        };
+
+
+        // --- FIREBASE CRUD LOGIC ---
+
+        function loadAllData() {
+            loadMembers();
+            loadAnnouncements();
+            loadGallery();
+            loadMessages();
+        }
+
+        async function loadMembers() {
+            const tbody = document.getElementById('members-table-body');
+            tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4">Loading members...</td></tr>';
+            try {
+                const snapshot = await getDocs(collection(db, "members"));
+                const membersData = snapshot.docs.map((row) => ({ ...row.data(), id: row.id }))
+                    .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+                tbody.replaceChildren();
+                for (const member of membersData) {
+                    const row = tbody.insertRow();
+                    row.className = 'border-b border-gray-100';
+                    for (const text of [member.fullName, member.branch, [member.email, member.phone].filter(Boolean).join('\n'),
+                        member.membershipStatus || 'Needs review']) {
+                        const cell = row.insertCell();
+                        cell.className = 'px-4 py-3 text-sm whitespace-pre-line break-words';
+                        cell.textContent = text || '—';
+                    }
+                    const actions = row.insertCell();
+                    actions.className = 'px-3 py-2';
+                    const view = document.createElement('button');
+                    view.type = 'button';
+                    view.className = 'px-3 min-h-10 text-blue-700 underline';
+                    view.textContent = 'Details';
+                    view.addEventListener('click', () => {
+                        showProfileCard({ ...directoryEntry(member, true), name: member.fullName || 'Member profile' }, { opener: view });
+                    });
+                    actions.append(view);
+                    if (member.membershipStatus === 'approved') {
+                        const sharing = document.createElement('button');
+                        sharing.type = 'button';
+                        sharing.className = 'px-3 min-h-10 text-blue-700 underline';
+                        sharing.textContent = 'Sharing';
+                        sharing.addEventListener('click', () => {
+                            sharingMember = member;
+                            document.getElementById('member-sharing-name').textContent = member.fullName || 'Member profile';
+                            sharingCountry.value = directoryEntry(member, true).country;
+                            for (const field of sharingFields) field.checked = member[field.name] === true;
+                            sharingFeedback.textContent = '';
+                            sharingDialog.showModal();
+                        });
+                        actions.append(sharing);
+                    }
+                    const options = member.membershipStatus === 'approved'
+                        ? [['Revoke access', 'declined']]
+                        : [['Approve', 'approved'], ...(member.membershipStatus !== 'declined' ? [['Decline', 'declined']] : [])];
+                    options.push(['Remove', 'deleted']);
+                    for (const [label, action] of options) {
+                        const button = document.createElement('button');
+                        button.type = 'button';
+                        button.className = 'px-3 min-h-10 font-semibold text-maroon underline';
+                        button.textContent = label;
+                        button.addEventListener('click', async () => {
+                            if (action !== 'approved' && !confirm(label + ' for ' + member.fullName + '?')) return;
+                            button.disabled = true;
+                            membershipStatus.textContent = 'Updating membership…';
+                            try {
+                                const result = await setMembership(member.id, action);
+                                membershipStatus.textContent = !result.treeLinkSynced
+                                    ? 'Member approved. The tree account link couldn’t refresh. Use Refresh account matches in Family Tree.'
+                                    : 'Membership updated.';
+                                await loadMembers();
+                            } catch (error) {
+                                console.error(error);
+                                membershipStatus.textContent = membershipError(error);
+                                button.disabled = false;
+                            }
+                        });
+                        actions.append(button);
+                    }
+                }
+                if(membersData.length === 0) tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4">No members found.</td></tr>';
+            } catch (e) { console.error(e); tbody.innerHTML = '<tr><td colspan="5" class="text-center text-red-500 py-4">Error loading data.</td></tr>'; }
+        }
+
+        async function loadAnnouncements() {
+            const container = document.getElementById('ann-cards-container');
+            container.innerHTML = '<p class="text-center py-4">Loading...</p>';
+            try {
+                const q = query(collection(db, "announcements"), orderBy("createdAt", "desc"));
+                const querySnapshot = await getDocs(q);
+                document.getElementById('ann-total').innerText = `Total: ${querySnapshot.size}`;
+                container.innerHTML = '';
+                querySnapshot.forEach((doc) => {
+                    const data = doc.data();
+                    const border = data.priority === 'high' ? 'border-red-500' : 'border-blue-500';
+                    const badge = data.priority === 'high' ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-700';
+                    const attachment = publicHttpsUrl(data.attachmentUrl);
+                    const txt = data.priority === 'high' ? 'High Priority' : data.category;
+                    container.innerHTML += `
+                        <div class="bg-white rounded-xl shadow-sm border border-l-4 ${border} p-5 hover:shadow-md transition-shadow relative group mb-4">
+                            <div class="absolute top-5 right-5 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <button data-remove-announcement="${escapeHTML(doc.id)}" class="w-8 h-8 rounded bg-red-50 text-red-600 hover:bg-red-100 flex items-center justify-center"><i class="fa-solid fa-trash text-xs"></i></button>
+                            </div>
+                            <span class="${badge} text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-2 inline-block">${escapeHTML(txt)}</span>
+                            <h4 class="text-lg font-heading font-bold text-gray-900 mb-1 pr-10">${escapeHTML(data.title)}</h4>
+                            <p class="text-sm text-gray-600 mb-3">${escapeHTML(data.description)}</p>
+                            <div class="text-xs text-gray-500 font-medium border-t border-gray-100 pt-3 flex gap-4">
+                                <span><i class="fa-regular fa-calendar mr-1"></i> ${escapeHTML(data.date)}</span>
+                                ${attachment ? `<span><a href="${escapeHTML(attachment)}" target="_blank" rel="noopener noreferrer" class="text-blue-500 hover:underline"><i class="fa-solid fa-paperclip mr-1"></i> Attachment</a></span>` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+                if(querySnapshot.empty) container.innerHTML = '<p class="text-center py-4">No announcements.</p>';
+            } catch (e) { console.error(e); }
+        }
+
+        async function loadGallery() {
+            const grid = document.getElementById('admin-gallery-grid');
+            grid.innerHTML = '<p class="col-span-full text-center py-4 text-gray-500"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Loading photos...</p>';
+            try {
+                const q = query(collection(db, "gallery"), orderBy("createdAt", "desc"));
+                const querySnapshot = await getDocs(q);
+                grid.innerHTML = '';
+                querySnapshot.forEach((doc) => {
+                    const data = doc.data();
+                    grid.innerHTML += `
+                        <div class="relative group rounded-xl overflow-hidden aspect-square border border-gray-200 shadow-sm cursor-pointer bg-gray-100" data-gallery-url="${escapeHTML(publicHttpsUrl(data.photoUrl))}">
+                            <img src="${escapeHTML(publicHttpsUrl(data.photoUrl))}" alt="${escapeHTML(data.eventName || 'Gallery Photo')}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                            <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-between p-3">
+                                <div class="flex justify-between items-start">
+                                    <span class="bg-maroon/90 text-gold text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">${escapeHTML(data.category || 'General')}</span>
+                                    <button class="w-7 h-7 rounded bg-red-500/80 hover:bg-red-500 text-white flex items-center justify-center transition-colors" data-remove-gallery="${escapeHTML(doc.id)}" data-storage-path="${escapeHTML(data.storagePath)}" title="Delete Photo"><i class="fa-solid fa-trash text-[10px]"></i></button>
+                                </div>
+                                <div><p class="text-white text-xs font-bold truncate">${escapeHTML(data.eventName || 'Untitled Event')}</p></div>
+                            </div>
+                        </div>
+                    `;
+                });
+                if(querySnapshot.empty) grid.innerHTML = '<p class="col-span-full text-center py-8 text-gray-500 font-medium">No photos found. Upload photos using the form above.</p>';
+            } catch (e) { console.error("Error loading gallery:", e); grid.innerHTML = '<p class="col-span-full text-center text-red-500 py-4">Error loading photos.</p>'; }
+        }
+        window.loadMessages = async function() {
+            const container = document.getElementById('messages-container');
+            container.innerHTML = '<p class="col-span-full text-center py-4">Loading messages...</p>';
+            try {
+                const q = query(collection(db, "contactMessages"), orderBy("createdAt", "desc"));
+                const querySnapshot = await getDocs(q);
+                container.innerHTML = '';
+                querySnapshot.forEach((doc) => {
+                    const data = doc.data();
+                    const isRead = data.read || false;
+                    const dateStr = data.createdAt ? data.createdAt.toDate().toLocaleString() : 'N/A';
+                    
+                    const borderClass = isRead ? 'border-gray-300' : 'border-maroon';
+                    const bgClass = isRead ? 'bg-gray-50' : 'bg-white shadow-sm';
+                    const badge = isRead ? '<span class="text-xs text-gray-500 bg-gray-200 px-2 py-0.5 rounded-full"><i class="fa-solid fa-check-double"></i> Read</span>' : '<span class="text-xs text-maroon bg-red-100 font-bold px-2 py-0.5 rounded-full"><i class="fa-solid fa-envelope"></i> New</span>';
+                    const toggleBtnText = isRead ? 'Mark Unread' : 'Mark Read';
+                    const toggleBtnIcon = isRead ? 'fa-envelope' : 'fa-check';
+
+                    container.innerHTML += `
+                        <div class="${bgClass} rounded-xl border-l-4 ${borderClass} p-5 transition-all mb-4 relative group">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <h4 class="font-bold text-gray-900 text-lg">${escapeHTML(data.name)}</h4>
+                                    <p class="text-xs font-medium text-gray-500">${escapeHTML(data.branch ? data.branch : 'No branch')}</p>
+                                </div>
+                                <div>${badge}</div>
+                            </div>
+                            <div class="mb-3 text-sm text-blue-600 font-medium"><i class="fa-solid fa-address-book mr-1 text-gray-400"></i> ${escapeHTML(data.contactDetail)}</div>
+                            <div class="bg-gray-50 border border-gray-100 rounded-lg p-3 text-sm text-gray-700 whitespace-pre-wrap mb-4">${escapeHTML(data.message)}</div>
+                            <div class="flex justify-between items-center text-xs text-gray-500 pt-2 border-t border-gray-100">
+                                <span><i class="fa-regular fa-clock mr-1"></i> ${dateStr}</span>
+                                <div class="flex gap-2">
+                                    <button data-message-read="${escapeHTML(doc.id)}" data-was-read="${isRead === true}" class="px-3 py-1 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded transition-colors font-medium">
+                                        <i class="fa-solid ${toggleBtnIcon} mr-1"></i> ${toggleBtnText}
+                                    </button>
+                                    <button data-message-remove="${escapeHTML(doc.id)}" class="w-7 h-7 rounded bg-red-50 text-red-600 hover:bg-red-100 flex items-center justify-center transition-colors">
+                                        <i class="fa-solid fa-trash text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                container.querySelectorAll('[data-message-read]').forEach((button) => {
+                    button.addEventListener('click', () => window.toggleMessageRead(button.dataset.messageRead, button.dataset.wasRead === 'true'));
+                });
+                container.querySelectorAll('[data-message-remove]').forEach((button) => {
+                    button.addEventListener('click', () => window.deleteDocItem('contactMessages', button.dataset.messageRemove));
+                });
+                if(querySnapshot.empty) container.innerHTML = '<p class="col-span-full text-center py-4 text-gray-500">No contact messages found.</p>';
+            } catch (e) { 
+                console.error("Error loading messages: ", e); 
+                container.innerHTML = '<p class="col-span-full text-center py-4 text-red-500">Error loading messages.</p>';
+            }
+        };
+
+        window.toggleMessageRead = async function(docId, currentReadStatus) {
+            try {
+                await updateDoc(doc(db, "contactMessages", docId), {
+                    read: !currentReadStatus
+                });
+                window.loadMessages(); // reload to show changes
+            } catch (e) {
+                console.error("Error toggling message read status: ", e);
+                alert("Could not update message status.");
+            }
+        };
+
+        // Add Data Handlers
+       document.getElementById('add-member-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const btn = document.getElementById('save-member-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+
+    try {
+        const file = document.getElementById('member-photo').files[0];
+        const photoUrl = file ? await profileThumbnail(file) : '';
+
+        // Save member data to Firestore
+        await addMember({
+            ...initialProfileSharing(document.getElementById('member-share-details').checked),
+            fullName: document.getElementById('member-name').value,
+            branch: document.getElementById('member-branch').value,
+            generation: document.getElementById('member-gen').value,
+            phone: document.getElementById('member-phone').value,
+            email: document.getElementById('member-email').value,
+            dob: document.getElementById('member-dob').value,
+            gender: document.getElementById('member-gender').value,
+            bloodGroup: document.getElementById('member-blood').value,
+            maritalStatus: document.getElementById('member-marital').value,
+            occupation: document.getElementById('member-occupation').value,
+            address: document.getElementById('member-address').value,
+            country: document.getElementById('member-country').value.trim(),
+            about: document.getElementById('member-about').value,
+            photoUrl,
+            sharePhoto: false,
+            membershipStatus: 'pending',
+            createdAt: new Date().toISOString()
+        });
+
+        document.getElementById('add-member-form').reset();
+        document.getElementById('member-photo-preview').classList.add('hidden');
+        loadMembers();
+        alert("Member added successfully!");
+
+    } catch (error) {
+        console.error('Error adding member:', error);
+        alert("Error adding member: " + error.message);
+    }
+
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Member';
+});
+
+        document.getElementById('add-ann-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('save-ann-btn');
+            btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Publishing...';
+            try {
+                let attachmentUrl = '';
+                const fileInput = document.getElementById('ann-file');
+                if (fileInput.files.length > 0) {
+                    const file = fileInput.files[0];
+                    const uploaded = await requestAdminMedia(auth, 'POST', { kind: 'announcements' }, file);
+                    attachmentUrl = uploaded.url;
+                }
+                await addDoc(collection(db, "announcements"), {
+                    title: document.getElementById('ann-title').value,
+                    category: document.getElementById('ann-cat').value,
+                    date: document.getElementById('ann-date').value,
+                    priority: document.getElementById('ann-priority').value,
+                    description: document.getElementById('ann-desc').value,
+                    attachmentUrl: attachmentUrl,
+                    createdAt: new Date().toISOString()
+                });
+                document.getElementById('add-ann-form').reset();
+                loadAnnouncements();
+                alert('Announcement published successfully!');
+            } catch (error) { 
+                console.error(error); 
+                alert("Error publishing: " + error.message);
+            }
+            btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Publish';
+        });
+
+        document.getElementById('upload-gal-btn').addEventListener('click', async () => {
+            const fileInput = document.getElementById('gal-files');
+            if (fileInput.files.length === 0) { alert("Select photos first."); return; }
+            const btn = document.getElementById('upload-gal-btn');
+            btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Uploading to Supabase...';
+            try {
+                for (let i = 0; i < fileInput.files.length; i++) {
+                    const file = fileInput.files[i];
+                    const uploaded = await requestAdminMedia(auth, 'POST', { kind: 'gallery' }, file);
+                    await addDoc(collection(db, "gallery"), {
+                        category: document.getElementById('gal-cat').value,
+                        eventName: document.getElementById('gal-event').value || 'General',
+                        photoUrl: uploaded.url,
+                        storagePath: uploaded.path,
+                        createdAt: new Date().toISOString()
+                    });
+                }
+                fileInput.value = '';
+                loadGallery();
+                alert('Photos uploaded successfully to Supabase!');
+            } catch (error) { 
+                console.error("Gallery upload error:", error); 
+                alert("Error uploading photos: " + error.message);
+            }
+            btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-upload"></i> Start Upload';
+        });
+
+        async function deleteDocItem(collectionName, docId, storagePath = '') {
+            if (!confirm('Are you sure you want to delete this?')) return;
+            try {
+                if (collectionName === 'gallery' && storagePath) {
+                    await requestAdminMedia(auth, 'DELETE', { path: storagePath });
+                }
+                await deleteDoc(doc(db, collectionName, docId));
+                if (collectionName === 'announcements') loadAnnouncements();
+                if (collectionName === 'gallery') loadGallery();
+            } catch (error) {
+                alert(error.message || 'Unable to delete this item.');
+            }
+        }
+
+        document.getElementById('ann-cards-container').addEventListener('click', (event) => {
+            const button = event.target.closest('[data-remove-announcement]');
+            if (button) deleteDocItem('announcements', button.dataset.removeAnnouncement);
+        });
+
+        document.getElementById('admin-gallery-grid').addEventListener('click', (event) => {
+            const button = event.target.closest('[data-remove-gallery]');
+            if (button) {
+                deleteDocItem('gallery', button.dataset.removeGallery, button.dataset.storagePath);
+                return;
+            }
+            const card = event.target.closest('[data-gallery-url]');
+            if (card?.dataset.galleryUrl) window.openAdminModal('lightbox', card.dataset.galleryUrl);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#800000">
+    <title>Birthdays and Important Dates | Edathara Kudumbayogam</title>
+    <link rel="icon" href="logo.png">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/edathara-192.png">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Poppins:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="family-dates.css">
+    <script src="js/pwa.js" defer></script>
+</head>
+<body>
+    <header class="dates-nav">
+        <nav aria-label="Site navigation">
+            <a href="index.html" class="dates-brand"><img src="logo.png" alt="" width="36" height="36"> Edathara</a>
+            <a href="members.html">Members Area</a>
+        </nav>
+    </header>
+    <main class="dates-shell">
+        <header class="dates-hero">
+            <h1>Birthdays and important dates</h1>
+        </header>
+        <p id="dates-account-status" role="status">Checking your membership…</p>
+        <div id="dates-content" hidden>
+            <section class="dates-panel dates-today" aria-labelledby="dates-today-title">
+                <div class="dates-section-heading">
+                    <h2 id="dates-today-title">Today's special</h2>
+                    <time id="dates-today-label"></time>
+                </div>
+                <p id="dates-today-empty" hidden>Nothing is marked for today.</p>
+                <ul id="dates-today-list" class="dates-list"></ul>
+            </section>
+            <div class="dates-grid">
+                <section class="dates-panel" aria-labelledby="dates-upcoming-title">
+                    <h2 id="dates-upcoming-title">Upcoming family dates</h2>
+                    <p id="dates-family-status" role="status"></p>
+                    <ul id="dates-upcoming-list" class="dates-list"></ul>
+                    <button id="dates-more" type="button" hidden>Show more</button>
+                </section>
+                <section class="dates-panel" aria-labelledby="dates-personal-title">
+                    <h2 id="dates-personal-title">My important dates</h2>
+                    <div id="personal-birthday" class="dates-personal-birthday" aria-labelledby="personal-birthday-title">
+                        <h3 id="personal-birthday-title">My birthday</h3>
+                        <p id="personal-birthday-detail"></p>
+                        <div id="personal-birthday-actions" class="dates-actions"></div>
+                    </div>
+                    <form id="family-dates-form">
+                        <label>Occasion
+                            <input name="label" required maxlength="80" placeholder="Anniversary">
+                        </label>
+                        <label>Date
+                            <input name="date" type="date" min="0001-01-01" max="9999-12-31" required>
+                        </label>
+                        <label class="dates-choice"><input name="yearly" type="checkbox" checked> Repeat every year</label>
+                        <label id="dates-share-option" class="dates-choice" hidden>
+                            <input name="shared" type="checkbox" disabled> Share with approved family members
+                        </label>
+                        <button type="submit" class="dates-primary" disabled>Add date</button>
+                    </form>
+                    <p id="family-dates-status" role="status"></p>
+                    <ul id="family-dates-list" class="dates-list"></ul>
+                </section>
+            </div>
+        </div>
+    </main>
+    <dialog id="birthday-wishes" class="dates-wishes" aria-labelledby="birthday-wishes-title">
+        <div class="dates-section-heading">
+            <h2 id="birthday-wishes-title"></h2>
+            <button id="birthday-wishes-close" type="button">Close</button>
+        </div>
+        <p id="birthday-wishes-date"></p>
+        <p id="birthday-wishes-state" role="status"></p>
+        <ul id="birthday-wishes-list" class="dates-list"></ul>
+        <form id="birthday-wish-form" hidden>
+            <label for="birthday-wish-message">Write a birthday wish</label>
+            <textarea id="birthday-wish-message" name="wish" maxlength="300" rows="3" placeholder="Wishing you a very happy birthday!" required></textarea>
+            <button type="submit" class="dates-primary" disabled>Send birthday wish</button>
+            <p id="birthday-wishes-feedback" role="status"></p>
+        </form>
+    </dialog>
+    <script type="module" src="js/member-dates.js?v=20261203-wishes-today"></script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+/* Shared controls used across the site's pages. */
+.language-switch {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #fff8;
+    border-radius: 999px;
+    padding: .35rem .75rem;
+    background: #800000;
+    color: #fff;
+    font: inherit;
+    font-size: .875rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.language-switch:hover { background: #670000; }
+.language-switch:focus-visible { outline: 2px solid #b88a27; outline-offset: 2px; }
+.member-card-map { color: #800000; text-decoration: underline; }
+
+.profile-crop {
+    box-sizing: border-box;
+    position: fixed;
+    inset: 0;
+    width: min(27rem, calc(100% - 1.5rem));
+    max-height: calc(100dvh - 1.5rem);
+    margin: auto;
+    padding: 1rem;
+    overflow: auto;
+    border: 1px solid #e4d6bc;
+    border-radius: 1rem;
+    background: #fffdf8;
+    color: #191413;
+}
+.profile-crop::backdrop { background: #18131199; }
+.profile-crop h2 { margin: 0; color: #800000; font-size: 1.3rem; font-weight: 700; }
+.profile-crop p { margin: .4rem 0; font-size: .9rem; }
+.profile-crop canvas {
+    display: block;
+    width: min(100%, 15rem, 40dvh);
+    height: auto;
+    aspect-ratio: 1;
+    margin: .75rem auto;
+    border-radius: .4rem;
+    outline: 1px solid #e4d6bc;
+}
+.profile-crop label { display: grid; gap: .15rem; margin: .45rem 0; font-weight: 600; }
+.profile-crop input { width: 100%; accent-color: #800000; }
+.profile-crop-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; margin-top: .65rem; }
+.profile-crop-actions button {
+    min-height: 44px;
+    padding: .4rem .85rem;
+    border: 1px solid #e4d6bc;
+    border-radius: .5rem;
+    background: #fff;
+    cursor: pointer;
+}
+.profile-crop-actions button:last-child { background: #800000; color: #fff; border-color: #800000; }
+
+.self-badge {
+    display: inline-block;
+    padding: .16rem .42rem;
+    border: 1px solid #e8ce82;
+    border-radius: 999px;
+    background: #fff3ce;
+    color: #72251f;
+    font-size: .72rem;
+    font-weight: 700;
+    line-height: 1.15;
+    text-transform: none;
+    vertical-align: middle;
+}
+.tree-card[data-self="true"] { border-color: #b98b39; background-color: #fffbec; }
+.tree-card[data-self="true"] :is(.tree-portrait, .tree-initials) {
+    outline: 2px solid #be8c36;
+    outline-offset: 2px;
+}
+
+.success-notices {
+    position: fixed;
+    z-index: 10000;
+    inset-inline-end: max(.75rem, env(safe-area-inset-right));
+    inset-block-end: max(1rem, env(safe-area-inset-bottom));
+    width: min(26rem, calc(100% - 1.5rem));
+    pointer-events: none;
+}
+.success-notice {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr) 2.75rem;
+    align-items: start;
+    gap: .7rem;
+    padding: .75rem .5rem .75rem .875rem;
+    border: 1px solid #e4d6bc;
+    border-inline-start: 4px solid #800000;
+    border-radius: .85rem;
+    background: #fffdf8;
+    color: #191413;
+    box-shadow: 0 8px 30px #21181033;
+    pointer-events: auto;
+}
+.success-notice-mark {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: #e7f3e9;
+    color: #195e39;
+    font-weight: 800;
+}
+.success-notice strong { color: #800000; }
+.success-notice p { margin: .25rem 0 0; font-size: .88rem; }
+.success-notice button {
+    min-height: 2.75rem;
+    border-radius: .5rem;
+    background: transparent;
+    border: 0;
+    color: #731e21;
+    cursor: pointer;
+    font: inherit;
+    font-size: 1.35rem;
+    line-height: 1;
+}
+.success-notice button:hover { background: #f4e8e4; }
+.success-notice button:focus-visible { outline: 2px solid #800000; outline-offset: -2px; }
+
+@keyframes site-arrive {
+    from { opacity: 0; translate: 0 .5rem; }
+    to { opacity: 1; translate: 0 0; }
+}
+@keyframes tree-branch-arrive {
+    from { opacity: .2; }
+    to { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    main h1, .success-notice, .member-card-dialog[open] {
+        animation: site-arrive 260ms ease-out both;
+    }
+    #tree-content, .tree-branch-enter {
+        animation: tree-branch-arrive 260ms ease-out both;
+    }
+    .tree-person { transition: background-color 160ms ease-out; }
+    .tree-card { transition: border-color 160ms ease-out, box-shadow 160ms ease-out; }
+    :is(main, nav) :is(button, a[role="button"]):active:not(:disabled) {
+        scale: .98;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .fade-in, .fade-in.visible { opacity: 1; transform: none; transition: none; }
+    .hover-lift { transition: none; }
+    .hover-lift:hover { transform: none; }
+}

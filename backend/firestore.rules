@@ -1,0 +1,431 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function owner(uid) { return signedIn() && request.auth.uid == uid; }
+    function admin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function approved() {
+      return signedIn() &&
+        get(/databases/$(database)/documents/members/$(request.auth.uid)).data.membershipStatus == 'approved';
+    }
+    function uploadedProfilePhoto(value) {
+      return value is string && value.size() <= 96000
+        && (value == '' || value.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+'));
+    }
+    function profileValid(data) {
+      return data.fullName is string && data.fullName.size() > 0 && data.fullName.size() <= 120
+        && data.get('nameMl', '') is string && data.get('nameMl', '').size() <= 120
+        && data.branch is string && data.branch.size() > 0 && data.branch.size() <= 100
+        && data.get('hometown', '') is string && data.get('hometown', '').size() <= 100
+        && data.get('country', '') is string && data.get('country', '').size() <= 64
+        && data.get('phone', '') is string && data.get('phone', '').size() <= 40
+        && data.get('sharePhone', false) is bool && data.get('sharePhoto', false) is bool
+        && data.get('shareSignupPhoto', false) is bool && data.get('shareProfileDetails', false) is bool
+        && data.get('shareEmail', false) is bool && data.get('sharePersonalDetails', false) is bool
+        && data.get('shareAddress', false) is bool
+        && uploadedProfilePhoto(data.get('privatePhoto', ''));
+    }
+    function mapLinkValid(value) {
+      return value is string && value.size() <= 1500 && (value == '' || value.matches('https://((www[.])?google[.](com|co[.]in)/maps([/?#][^[:space:]]*)?|maps[.]google[.]com/([?][^[:space:]]+|maps([/?#][^[:space:]]*)?)|maps[.]app[.]goo[.]gl/[A-Za-z0-9_-]+([?#][^[:space:]]*)?|goo[.]gl/maps/[A-Za-z0-9_-]+([?#][^[:space:]]*)?)'));
+    }
+    function signupDetailsValid(data) {
+      return mapLinkValid(data.get('homeMapUrl', '')) && data.get('address', '') is string && data.get('address', '').size() <= 400
+        && data.get('occupation', '') is string && data.get('occupation', '').size() <= 120
+        && data.get('generation', '') is string && data.get('generation', '').size() <= 40
+        && data.get('bloodGroup', '') is string && data.get('bloodGroup', '').size() <= 4
+        && data.get('dob', '') is string && data.get('dob', '').size() <= 10
+        && data.get('maritalStatus', '') is string && data.get('maritalStatus', '').size() <= 40
+        && data.get('gender', '') is string && data.get('gender', '').size() <= 40
+        && data.get('about', '') is string && data.get('about', '').size() <= 1200;
+    }
+    function memberToolsAccess() {
+      return admin() || approved();
+    }
+    function hasListingName(data) {
+      return data.get('fullName', '').matches('(?s).*\\S.*');
+    }
+    function sharesSignupListing(uid, data) {
+      return hasListingName(data) && data.get('membershipStatus', '') != 'declined'
+        && (data.get('uid', '') == uid || (data.get('uid', '') == ''
+          && data.get('membershipStatus', '') == '' && data.get('email', '').matches('(?s).*\\S.*')));
+    }
+    function sharesFamilyListing(uid, data) {
+      return hasListingName(data) && (data.get('membershipStatus', '') == 'approved'
+        || (data.get('membershipStatus', '') == 'pending' && data.get('uid', '') == uid
+          && data.get('sharePhoto', false) == true));
+    }
+    function hostedPhoto(value) {
+      return value is string && value.size() <= 96000 && value.matches('https://(aswnttslekiedptmnalw[.]supabase[.]co/storage/v1/object/public/members/|firebasestorage[.]googleapis[.]com/v0/b/cypher-projects-6cce3[.](firebasestorage[.]app|appspot[.]com)/o/|storage[.]googleapis[.]com/cypher-projects-6cce3[.](firebasestorage[.]app|appspot[.]com)/)[A-Za-z0-9_./%+~@?=&-]+');
+    }
+    function safePhoto(value) {
+      return value != '' && (uploadedProfilePhoto(value) || hostedPhoto(value));
+    }
+    function basicListing(profile, photo) {
+      return { 'fullName': profile.fullName, 'nameMl': profile.get('nameMl', ''), 'branch': profile.get('branch', ''),
+        'hometown': profile.get('hometown', ''), 'generation': profile.get('generation', ''), 'photo': photo };
+    }
+    function matchesPersonalDetails(profile, record) {
+      let personal = profile.get('sharePersonalDetails', false);
+      return record.get('email', '') == (profile.get('shareEmail', false) ? profile.get('email', '') : '')
+        && record.get('address', '') == (profile.get('shareAddress', false) ? profile.get('address', '') : '')
+        && record.get('homeMapUrl', '') == (profile.get('shareAddress', false) ? profile.get('homeMapUrl', '') : '')
+        && record.get('dob', '') == (personal ? profile.get('dob', '') : '')
+        && record.get('maritalStatus', '') == (personal ? profile.get('maritalStatus', '') : '')
+        && record.get('bloodGroup', '') == (personal ? profile.get('bloodGroup', '') : '');
+    }
+    function matchesListing(profile, record, family) {
+      let url = profile.get('photoUrl', '');
+      let fallback = profile.get('privatePhoto', '');
+      let photo = safePhoto(url) ? url : safePhoto(fallback) ? fallback : '';
+      let familyPhoto = profile.get('sharePhoto', hostedPhoto(url));
+      let legacyPhoto = profile.get('membershipStatus', '') == '' && !('shareSignupPhoto' in profile)
+        && !('sharePhoto' in profile) && hostedPhoto(url);
+      let visible = family ? familyPhoto : profile.get('shareSignupPhoto', legacyPhoto);
+      let basic = basicListing(profile, visible ? photo : '');
+      return family && profile.get('membershipStatus', '') == 'pending' ? record == { 'photo': visible ? photo : '' }
+        : record.get('country', profile.get('country', '')) == profile.get('country', '')
+        && record.get('createdAt', profile.get('createdAt', '')) == profile.get('createdAt', '')
+        && (family ? record.diff(basic).affectedKeys().hasOnly([
+          'country', 'createdAt', 'phone', 'occupation', 'about', 'email', 'address', 'homeMapUrl', 'dob', 'maritalStatus', 'bloodGroup'])
+        && matchesPersonalDetails(profile, record)
+        && record.phone == (profile.get('sharePhone', false) ? profile.get('phone', '') : '')
+        && record.occupation == (profile.get('shareProfileDetails', false) ? profile.get('occupation', '') : '')
+        && record.about == (profile.get('shareProfileDetails', false) ? profile.get('about', '') : '')
+        : record.diff(basic).affectedKeys().hasOnly(['country', 'createdAt']));
+    }
+    function keepsListingCurrent(path, profile, eligible, family) {
+      return existsAfter(path) ? eligible && matchesListing(profile, getAfter(path).data, family)
+        : !eligible || !exists(path);
+    }
+    function keepsListingsCurrent(uid, profile) {
+      return keepsListingCurrent(/databases/$(database)/documents/members/$(uid)/memberSignupListing/profile,
+          profile, sharesSignupListing(uid, profile), false)
+        && keepsListingCurrent(/databases/$(database)/documents/members/$(uid)/memberFamilyListing/profile,
+          profile, sharesFamilyListing(uid, profile), true);
+    }
+    match /{path=**}/memberSignupListing/{id} {
+      allow list: if memberToolsAccess();
+    }
+    match /{path=**}/memberFamilyListing/{id} {
+      allow list: if admin() || approved();
+    }
+    match /admins/{uid} {
+      allow get: if owner(uid);
+    }
+    match /members/{uid} {
+      function changedString(changed, key, maxLength) {
+        let value = request.resource.data.get(key, '');
+        return !changed.hasAny([key]) || (value is string && value.size() <= maxLength);
+      }
+      allow get: if owner(uid) || admin();
+      allow list: if admin();
+      allow create: if admin() || (owner(uid) && request.resource.data.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.membershipStatus == 'pending'
+        && request.resource.data.requestedAt == request.time && profileValid(request.resource.data)
+        && uploadedProfilePhoto(request.resource.data.get('photoUrl', ''))
+        && signupDetailsValid(request.resource.data)
+        && keepsListingsCurrent(uid, request.resource.data)
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'createdAt', 'membershipStatus',
+          'requestedAt', 'fullName', 'nameMl', 'branch', 'hometown', 'country', 'phone', 'address', 'homeMapUrl', 'occupation',
+          'generation', 'bloodGroup', 'dob', 'maritalStatus', 'gender', 'about', 'privatePhoto', 'photoUrl',
+          'sharePhone', 'shareEmail', 'shareAddress', 'sharePersonalDetails', 'shareProfileDetails', 'sharePhoto', 'shareSignupPhoto']));
+      function memberUpdateValid() {
+        let changed = request.resource.data.diff(resource.data).affectedKeys();
+        return changed.hasOnly([
+          'fullName', 'nameMl', 'phone', 'branch', 'address', 'homeMapUrl', 'occupation', 'generation', 'bloodGroup',
+          'dob', 'maritalStatus', 'gender', 'about', 'hometown', 'country', 'sharePhone', 'sharePhoto', 'shareSignupPhoto',
+          'shareProfileDetails', 'shareEmail', 'sharePersonalDetails', 'shareAddress', 'privatePhoto', 'photoUrl', 'showAnnouncements'])
+          && changedString(changed, 'address', 400)
+          && (!changed.hasAny(['homeMapUrl']) || mapLinkValid(request.resource.data.get('homeMapUrl', '')))
+          && changedString(changed, 'occupation', 120)
+          && changedString(changed, 'generation', 40)
+          && changedString(changed, 'bloodGroup', 4)
+          && changedString(changed, 'dob', 10)
+          && changedString(changed, 'maritalStatus', 40)
+          && changedString(changed, 'gender', 40)
+          && changedString(changed, 'about', 1200)
+          && (!changed.hasAny(['showAnnouncements']) || request.resource.data.get('showAnnouncements', false) is bool)
+          && (!changed.hasAny(['photoUrl']) || uploadedProfilePhoto(request.resource.data.get('photoUrl', '')));
+      }
+      allow update: if admin() || (owner(uid) && memberUpdateValid() && profileValid(request.resource.data)
+        && keepsListingsCurrent(uid, request.resource.data));
+      allow delete: if admin();
+      match /memberSignupListing/profile {
+        function parent() { return getAfter(/databases/$(database)/documents/members/$(uid)).data; }
+        allow get: if memberToolsAccess();
+        allow create, update: if admin() || (owner(uid) && sharesSignupListing(uid, parent())
+          && matchesListing(parent(), request.resource.data, false));
+        allow delete: if admin() || (owner(uid) && !sharesSignupListing(uid, parent()));
+      }
+      match /memberFamilyListing/profile {
+        function parent() { return getAfter(/databases/$(database)/documents/members/$(uid)).data; }
+        allow get: if admin() || approved();
+        allow create, update: if admin() || (owner(uid) && sharesFamilyListing(uid, parent())
+          && matchesListing(parent(), request.resource.data, true));
+        allow delete: if admin() || (owner(uid) && !sharesFamilyListing(uid, parent()));
+      }
+      match /birthdayGreetings/{birthday}/wishes/{sender} {
+        function isSharedBirthday() {
+          let parts = birthday.split('-');
+          let listing = get(/databases/$(database)/documents/members/$(uid)/memberFamilyListing/profile).data;
+          let recipient = get(/databases/$(database)/documents/members/$(uid)).data;
+          return birthday.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+            && recipient.get('membershipStatus', '') == 'approved'
+            && recipient.get('sharePersonalDetails', false) == true
+            && listing.get('dob', '').matches('[0-9]{4}-' + parts[1] + '-' + parts[2]);
+        }
+        function isCurrentOccurrence() {
+          let parts = birthday.split('-');
+          let date = timestamp.date(int(parts[0]), int(parts[1]), int(parts[2]));
+          return date == (request.time + duration.value(330, 'm')).date();
+        }
+        function validWishAuthor(name) {
+          return admin() ? name == 'Family committee'
+            : name == get(/databases/$(database)/documents/members/$(sender)).data.fullName;
+        }
+        function mayReadWishes() {
+          return owner(uid) || admin() || (approved() && isSharedBirthday() && isCurrentOccurrence());
+        }
+        allow get: if mayReadWishes();
+        allow list: if mayReadWishes() && request.query.limit <= 100;
+        allow create, update: if owner(sender) && sender != uid && memberToolsAccess()
+          && isSharedBirthday() && isCurrentOccurrence()
+          && request.resource.data.keys().hasOnly(['authorName', 'text', 'updatedAt'])
+          && request.resource.data.authorName is string && request.resource.data.authorName.size() <= 120
+          && validWishAuthor(request.resource.data.authorName)
+          && request.resource.data.text is string && request.resource.data.text.size() <= 300
+          && request.resource.data.text.matches('(?s).*\\S.*')
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if owner(sender) || owner(uid) || admin();
+      }
+      function sharedDateMatches(saved, listing) {
+        let parts = saved.date.split('-');
+        return listing == {
+          'label': saved.label,
+          'date': saved.yearly ? parts[1] + '-' + parts[2] : saved.date,
+          'yearly': saved.yearly
+        };
+      }
+      match /importantDates/{id} {
+        function ownsDates() {
+          return owner(uid) && (admin() ||
+            get(/databases/$(database)/documents/members/$(uid)).data.get('membershipStatus', 'pending') in ['pending', 'approved']);
+        }
+        function keepsDateSharing() {
+          let listing = /databases/$(database)/documents/members/$(uid)/memberSpecialDates/$(id);
+          return request.resource.data.get('shared', false)
+            ? memberToolsAccess() && existsAfter(listing) && sharedDateMatches(request.resource.data, getAfter(listing).data)
+            : !existsAfter(listing);
+        }
+        allow read: if ownsDates();
+        allow delete: if ownsDates()
+          && !existsAfter(/databases/$(database)/documents/members/$(uid)/memberSpecialDates/$(id));
+        allow create, update: if ownsDates()
+          && request.resource.data.keys().hasOnly(['label', 'date', 'yearly', 'shared'])
+          && request.resource.data.label is string && request.resource.data.label.size() <= 80
+          && request.resource.data.label.matches('(?s).*\\S.*')
+          && request.resource.data.date is string
+          && request.resource.data.date.matches('[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])')
+          && request.resource.data.yearly is bool
+          && request.resource.data.get('shared', false) is bool
+          && keepsDateSharing();
+      }
+      match /memberSpecialDates/{id} {
+        function published(personal) {
+          return personal.get('shared', false) && sharedDateMatches(personal, request.resource.data);
+        }
+        allow get: if memberToolsAccess();
+        allow create, update: if owner(uid) && memberToolsAccess()
+          && published(getAfter(/databases/$(database)/documents/members/$(uid)/importantDates/$(id)).data);
+        allow delete: if (owner(uid) || admin())
+          && (!existsAfter(/databases/$(database)/documents/members/$(uid)/importantDates/$(id))
+            || !getAfter(/databases/$(database)/documents/members/$(uid)/importantDates/$(id)).data.get('shared', false));
+      }
+    }
+    match /{path=**}/memberSpecialDates/{id} {
+      allow list: if memberToolsAccess();
+    }
+    match /familyChat/{id} {
+      function validSender(name) {
+        return (admin() && name == 'Family committee')
+          || (name != 'Family committee' && name == get(/databases/$(database)/documents/members/$(request.auth.uid)).data.fullName);
+      }
+      allow get: if memberToolsAccess();
+      allow list: if memberToolsAccess() && request.query.limit <= 50;
+      allow create: if memberToolsAccess()
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'text', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.name is string && request.resource.data.name.size() <= 120
+        && validSender(request.resource.data.name)
+        && request.resource.data.text is string && request.resource.data.text.size() <= 1000
+        && request.resource.data.text.matches('(?s).*\\S.*');
+      allow delete: if admin();
+    }
+    match /familyPosts/{postId} {
+      function canUseFamilyPosts() {
+        return admin() || approved();
+      }
+      function validCommunityAuthor(data) {
+        return data.uid == request.auth.uid && data.name is string && data.name.size() <= 120
+          && (admin() ? data.name == 'Family committee'
+            : data.name == get(/databases/$(database)/documents/members/$(request.auth.uid)).data.fullName);
+      }
+      function existingPost() {
+        return exists(/databases/$(database)/documents/familyPosts/$(postId));
+      }
+      allow get: if canUseFamilyPosts();
+      allow list: if canUseFamilyPosts() && request.query.limit <= 12;
+      allow create: if canUseFamilyPosts() && validCommunityAuthor(request.resource.data)
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'caption', 'image', 'createdAt'])
+        && request.resource.data.caption is string && request.resource.data.caption.size() <= 800
+        && request.resource.data.image is string && request.resource.data.image.size() <= 550000
+        && request.resource.data.image.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+')
+        && request.resource.data.createdAt == request.time;
+      match /likes/{uid} {
+        // Aggregation queries read this collection to count one like per member.
+        allow get, list: if canUseFamilyPosts() && existingPost();
+        allow create: if owner(uid) && canUseFamilyPosts() && existingPost()
+          && request.resource.data.keys().hasOnly(['createdAt'])
+          && request.resource.data.createdAt == request.time;
+        allow delete: if owner(uid) && canUseFamilyPosts() && existingPost();
+      }
+      match /comments/{commentId} {
+        allow get: if canUseFamilyPosts() && existingPost();
+        allow list: if canUseFamilyPosts() && existingPost() && request.query.limit <= 30;
+        allow create: if canUseFamilyPosts() && existingPost()
+          && validCommunityAuthor(request.resource.data)
+          && request.resource.data.keys().hasOnly(['uid', 'name', 'text', 'createdAt'])
+          && request.resource.data.text is string && request.resource.data.text.size() <= 500
+          && request.resource.data.text.matches('(?s).*\\S.*')
+          && request.resource.data.createdAt == request.time;
+      }
+    }
+    match /announcements/{id} {
+      allow read: if true;
+      allow write: if admin();
+    }
+    match /gallery/{id} {
+      allow read: if true;
+      allow write: if admin();
+    }
+    function contactWriter() {
+      return signedIn() && exists(/databases/$(database)/documents/contactWriters/$(request.auth.uid));
+    }
+    match /contactWriters/{uid} {
+      allow read, write: if false;
+    }
+    match /contactRate/{key} {
+      function validRate() {
+        return (key == 'global' || key.matches('[0-9a-f]{64}'))
+          && request.resource.data.keys().hasOnly(['createdAt'])
+          && request.resource.data.createdAt == request.time;
+      }
+      allow create: if contactWriter() && validRate();
+      allow update: if contactWriter() && validRate()
+        && request.time >= resource.data.createdAt + duration.value(key == 'global' ? 1 : 60, 's');
+    }
+    match /contactMessages/{id} {
+      allow read, update, delete: if admin();
+      allow create: if contactWriter() && request.resource.data.createdAt == request.time
+        && request.resource.data.keys().hasOnly(['name', 'branch', 'contactDetail', 'message', 'createdAt', 'read', 'rateKey'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 120
+        && request.resource.data.contactDetail is string && request.resource.data.contactDetail.size() <= 254
+        && request.resource.data.branch is string && request.resource.data.branch.size() <= 160
+        && request.resource.data.message is string && request.resource.data.message.size() <= 6000
+        && request.resource.data.read == false
+        && request.resource.data.rateKey is string && request.resource.data.rateKey.matches('[0-9a-f]{64}')
+        && getAfter(/databases/$(database)/documents/contactRate/global).data.createdAt == request.time
+        && getAfter(/databases/$(database)/documents/contactRate/$(request.resource.data.rateKey)).data.createdAt == request.time;
+    }
+    match /familyRelationships/{id} {
+      allow read: if admin() || approved();
+      allow write: if admin();
+    }
+    function ownsVerifiedEmail(email) {
+      return signedIn() && request.auth.token.email_verified == true
+        && request.auth.token.email is string && request.auth.token.email.lower() == email;
+    }
+    function validTreeParent(parentId, generation) {
+      return parentId is string && parentId.size() > 0
+        && get(/databases/$(database)/documents/treePeople/$(parentId)).data.generation == generation - 1;
+    }
+    function validTreeSpouse(id, generation, spouseId) {
+      return spouseId is string && spouseId.size() > 0 && spouseId != id
+        && getAfter(/databases/$(database)/documents/treePeople/$(spouseId)).data.spouseId == id
+        && getAfter(/databases/$(database)/documents/treePeople/$(spouseId)).data.generation == generation;
+    }
+    function validTreePerson(id, data) {
+      let spouseId = data.get('spouseId', null);
+      return data.keys().hasOnly(['name', 'nameMl', 'branch', 'generation', 'parentIds', 'spouseId', 'accountUid', 'kinshipTerms'])
+        && data.get('kinshipTerms', '') in ['', 'feminine', 'masculine']
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 120
+        && data.nameMl is string && data.nameMl.size() <= 120
+        && data.branch is string && data.branch.size() > 0 && data.branch.size() <= 100
+        && data.generation is int && data.generation >= 1 && data.generation <= 12
+        && (data.accountUid == null || data.accountUid is string)
+        && (spouseId == null || validTreeSpouse(id, data.generation, spouseId))
+        && data.parentIds is list && data.parentIds.size() <= 2
+        && !(id in data.parentIds)
+        && (data.parentIds.size() == 0 || validTreeParent(data.parentIds[0], data.generation))
+        && (data.parentIds.size() < 2 || (data.parentIds[0] != data.parentIds[1]
+          && validTreeParent(data.parentIds[1], data.generation)));
+    }
+    function verifiedTreeLink(id) {
+      let email = request.auth.token.email.lower();
+      return ownsVerifiedEmail(email)
+        && get(/databases/$(database)/documents/treeEmailAssignments/$(email)).data.personId == id
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['accountUid'])
+        && request.resource.data.accountUid == request.auth.uid;
+    }
+    match /treePeople/{id} {
+      allow read: if admin() || approved();
+      allow create: if admin() && validTreePerson(id, request.resource.data);
+      allow update: if (admin() && validTreePerson(id, request.resource.data)) || (signedIn() && verifiedTreeLink(id));
+      allow delete: if admin();
+    }
+    match /treePrivate/{id} {
+      allow read: if admin();
+      allow write: if admin();
+    }
+    match /treeEmailAssignments/{email} {
+      allow get: if admin() || ownsVerifiedEmail(email);
+      allow write: if admin();
+    }
+    match /treeVerifiedEmails/{email} {
+      allow get: if admin() || ownsVerifiedEmail(email);
+      allow create, update: if ownsVerifiedEmail(email)
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid;
+    }
+    match /treeMetadata/graph {
+      allow read, write: if admin();
+    }
+    match /treeCorrections/{id} {
+      allow read, update, delete: if admin();
+      allow create: if approved() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'message', 'createdAt'])
+        && request.resource.data.message is string && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 1200 && request.resource.data.createdAt == request.time;
+    }
+    match /upcomingEvents/{id} {
+      allow read: if true;
+      allow write: if admin();
+      match /rsvps/{uid} {
+        allow read: if admin() || owner(uid);
+        allow create, update: if owner(uid) && approved()
+          && get(/databases/$(database)/documents/upcomingEvents/$(id)).data.startsAt > request.time
+          && request.resource.data.keys().hasOnly(['guests', 'updatedAt'])
+          && request.resource.data.guests is int && request.resource.data.guests >= 0
+          && request.resource.data.guests <= 20 && request.resource.data.updatedAt == request.time;
+      }
+    }
+    match /familyArchive/{id} {
+      allow read: if admin() || approved();
+      allow write: if admin();
+    }
+  }
+}

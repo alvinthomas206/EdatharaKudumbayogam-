@@ -1,0 +1,28 @@
+.archive-hero p { margin: .55rem 0 0; }
+.archive-toolbar, .archive-filters { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.archive-toolbar { justify-content: space-between; margin-bottom: 1rem; }
+.archive-toolbar a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: .45rem .8rem;
+    border: 1px solid var(--dates-line);
+    border-radius: .65rem;
+    background: white;
+    color: var(--dates-maroon);
+    font-size: .9rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+.archive-toolbar a:hover { border-color: var(--dates-maroon); }
+.archive-toolbar a[aria-current="page"] { background: #fffae9; border-color: var(--dates-maroon); }
+.archive-toolbar .archive-admin-link { background: var(--dates-maroon); color: white; }
+.archive-entries { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); }
+.archive-entry { overflow-wrap: anywhere; }
+.archive-entry .archive-category { margin: 0 0 .45rem; font-weight: 600; }
+.archive-description { white-space: pre-wrap; }
+.archive-photo { display: block; width: 100%; max-height: 24rem; object-fit: contain; border-radius: .75rem; background: #f7f7f8; }
+.archive-download { margin-top: 1rem; }
+.archive-entry .archive-filename, .archive-entry .archive-feedback { margin: .35rem 0 0; }
+.archive-status { color: var(--dates-muted); margin: 0; }
+.archive-status:empty { display: none; }

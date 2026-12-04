@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Family Tree | Edathara Kudumbayogam</title>
+    <meta name="description" content="Official website of Edathara Kudumbayogam - A Kerala-based family association preserving heritage and unity.">
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="stylesheet" href="family-tree-demo.css?v=tree-gestures">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { maroon: '#800000', gold: '#FFD700', darkgreen: '#006400', cream: '#FFFDD0', lightgold: '#FFE55C' },
+                    fontFamily: { sans: ['Poppins', 'sans-serif'], heading: ['Outfit', 'sans-serif'] },
+                    boxShadow: { 'glass': '0 8px 32px 0 rgba(31, 38, 135, 0.37)' }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #faf9f6; display: flex; flex-direction: column; min-height: 100vh; }
+        h1, h2, h3, h4, h5, h6 { font-family: 'Outfit', sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.25); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.18); }
+        .glass-dark { background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .glass-card { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.3); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1); }
+        .fade-in { opacity: 0; transform: translateY(20px); transition: opacity 0.8s ease-out, transform 0.8s ease-out; }
+        .fade-in.visible { opacity: 1; transform: translateY(0); }
+        .hover-lift { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .hover-lift:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+        .masonry { column-count: 1; column-gap: 1rem; }
+        @media (min-width: 640px) { .masonry { column-count: 2; } }
+        @media (min-width: 1024px) { .masonry { column-count: 3; } }
+        .masonry-item { break-inside: avoid; margin-bottom: 1rem; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        main { flex-grow: 1; }
+    </style>
+    <link rel="stylesheet" href="member-profile-card.css?v=20261202-profile-back">
+    <meta name="theme-color" content="#800000">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/edathara-192.png">
+    <script src="js/pwa.js" defer></script>
+</head>
+<body class="text-gray-800 antialiased selection:bg-maroon selection:text-gold">
+
+    <nav id="navbar" class="fixed w-full z-50 transition-all duration-300 bg-white shadow-md border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex-shrink-0 flex items-center">
+                    <a href="index.html" class="text-xl md:text-2xl font-heading font-bold text-maroon tracking-wider flex items-center gap-2 drop-shadow-sm transition-colors" id="nav-brand">
+                        <img src="logo.png" alt="Logo" class="h-10 w-auto inline-block object-contain">
+                        EDATHARA <span class="hidden sm:inline">KUDUMBAYOGAM</span>
+                    </a>
+                </div>
+                <div class="hidden lg:flex space-x-1 items-center">
+                    <a href="index.html" class="nav-link text-gray-700 hover:text-maroon px-3 py-2 rounded-md text-sm font-medium transition-colors">Home</a>
+                    <a href="about.html" class="nav-link text-gray-700 hover:text-maroon px-3 py-2 rounded-md text-sm font-medium transition-colors">About</a>
+                    <a href="family-tree.html" class="nav-link text-maroon font-bold px-3 py-2 rounded-md text-sm transition-colors">Family Tree</a>
+                    <a href="events.html" class="nav-link text-gray-700 hover:text-maroon px-3 py-2 rounded-md text-sm font-medium transition-colors">Events</a>
+                    <a href="gallery.html" class="nav-link text-gray-700 hover:text-maroon px-3 py-2 rounded-md text-sm font-medium transition-colors">Gallery</a>
+                    <a href="announcements.html" class="nav-link text-gray-700 hover:text-maroon px-3 py-2 rounded-md text-sm font-medium transition-colors">Announcements</a>
+                    <a href="donations.html" class="nav-link text-gray-700 hover:text-maroon px-3 py-2 rounded-md text-sm font-medium transition-colors">Donations</a>
+                    <a href="contact.html" class="nav-link text-gray-700 hover:text-maroon px-3 py-2 rounded-md text-sm font-medium transition-colors">Contact</a>
+                    <a id="auth-btn-desktop" href="login.html" class="bg-maroon text-white hover:bg-maroon/90 px-5 py-2 rounded-full text-sm font-medium transition-all shadow-lg shadow-maroon/30 ml-2">Login</a>
+                </div>
+                <div class="lg:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-gray-800 hover:text-maroon focus:outline-none p-2">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden lg:hidden bg-white/95 backdrop-blur-xl border-t border-gray-200 absolute w-full shadow-2xl">
+            <div class="px-4 pt-2 pb-6 space-y-1">
+                <a href="index.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Home</a>
+                <a href="about.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">About</a>
+                <a href="family-tree.html" class="mobile-link block px-3 py-3 text-base font-medium text-maroon hover:bg-cream rounded-md">Family Tree</a>
+                <a href="events.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Events</a>
+                <a href="gallery.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Gallery</a>
+                <a href="announcements.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Announcements</a>
+                <a href="donations.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Donations</a>
+                <a href="contact.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Contact</a>
+                <a id="auth-btn-mobile" href="login.html" class="mobile-link block px-3 py-3 text-base font-medium text-maroon hover:bg-cream rounded-md border-t border-gray-100 mt-2 pt-4">Login / Sign Up</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-28 px-4 pb-16">
+        <div class="max-w-7xl mx-auto">
+            <section class="tree-demo" aria-labelledby="sample-title">
+                <header class="tree-demo-header">
+                    <div>
+                        <h1 id="sample-title" data-copy="tree">Family Tree</h1>
+                        <p data-copy="sampleTreeIntro">Select a person to see how they’re connected. Use the branch buttons to explore one line at a time.</p>
+                    </div>
+                    <div data-family-language-slot></div>
+                </header>
+                <div id="tree-content" hidden>
+                    <div class="tree-toolbar">
+                        <form id="sample-search-form" role="search">
+                            <label class="tree-visually-hidden" for="sample-search" data-copy="sampleFind">Find a person</label>
+                            <input id="sample-search" type="search" list="sample-names" autocomplete="off" maxlength="80" placeholder="Find a person" required>
+                            <datalist id="sample-names"></datalist>
+                            <button type="submit" data-copy="search">Search</button>
+                        </form>
+                        <button id="tree-find-me" type="button" data-copy="treeFindMe" hidden>Find me</button>
+                        <button id="sample-expand" type="button" data-copy="sampleExpand">Expand all</button>
+                        <button id="sample-collapse" type="button" data-copy="sampleCollapse">Collapse all</button>
+                    </div>
+                    <p id="sample-message" class="tree-search-message" role="status"></p>
+                    <section class="tree-relation" aria-labelledby="tree-relation-title">
+                        <h2 id="tree-relation-title" data-copy="relationTitle">Find a relationship</h2>
+                        <p id="tree-relation-instruction">Enter two names or choose people from the tree.</p>
+                        <form id="tree-relation-form">
+                            <div class="tree-relation-field">
+                                <label for="tree-relation-first" data-copy="relationFirst">First person</label>
+                                <input id="tree-relation-first" list="tree-relation-choices" autocomplete="off" maxlength="300">
+                                <button type="button" data-relation-pick="first" aria-pressed="false" data-copy="relationPick">Pick from tree</button>
+                            </div>
+                            <div class="tree-relation-field">
+                                <label for="tree-relation-second" data-copy="relationSecond">Second person</label>
+                                <input id="tree-relation-second" list="tree-relation-choices" autocomplete="off" maxlength="300">
+                                <button type="button" data-relation-pick="second" aria-pressed="false" data-copy="relationPick">Pick from tree</button>
+                            </div>
+                            <datalist id="tree-relation-choices"></datalist>
+                            <div class="tree-relation-actions">
+                                <button type="submit" data-copy="relationCompare">Find relationship</button>
+                                <button id="tree-relation-swap" type="button" data-copy="relationSwap">Swap people</button>
+                            </div>
+                        </form>
+                        <div class="tree-relation-answer">
+                            <p id="tree-relation-result" role="status" tabindex="-1"></p>
+                            <p id="tree-relation-explanation"></p>
+                            <p id="tree-relation-path"></p>
+                        </div>
+                    </section>
+                    <div class="tree-workspace">
+                        <div class="tree-chart-column">
+                            <div class="tree-chart-actions">
+                                <div id="tree-zoom-controls" class="tree-zoom-controls" role="group" aria-label="Tree zoom">
+                                    <div class="tree-zoom-stepper">
+                                        <button id="tree-zoom-out" type="button" class="tree-zoom-step" aria-label="Zoom out" aria-controls="sample-viewport">−</button>
+                                        <output id="tree-zoom-level" aria-live="polite">100%</output>
+                                        <button id="tree-zoom-in" type="button" class="tree-zoom-step" aria-label="Zoom in" aria-controls="sample-viewport">+</button>
+                                    </div>
+                                    <button id="tree-zoom-reset" type="button" data-copy="treeZoomReset" aria-controls="sample-viewport">Reset</button>
+                                    <button id="tree-zoom-fit" type="button" data-copy="treeZoomFit" aria-controls="sample-viewport">Fit tree</button>
+                                </div>
+                                <p id="tree-gesture-help" class="tree-scroll-hint" data-copy="treeGestureHelp">Drag to move. Pinch to zoom on touch screens.</p>
+                            </div>
+                            <div id="sample-viewport" class="tree-viewport" tabindex="0" role="region" aria-label="Scrollable family tree" aria-describedby="tree-gesture-help">
+                                <div class="tree-chart-stage">
+                                    <div id="sample-chart" class="tree-chart"></div>
+                                </div>
+                            </div>
+                            <noscript><p>Turn on JavaScript to explore the family tree.</p></noscript>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+        <section id="verified-tree" class="max-w-5xl mx-auto mt-12 scroll-mt-24">
+            <div id="tree-guest" class="mt-6 hidden">
+                <a href="login.html?next=tree" class="inline-flex min-h-11 items-center bg-maroon text-white px-6 rounded-xl" data-copy="signIn">Sign In</a>
+                <a href="login.html?join=1" class="inline-flex min-h-11 items-center ml-3 px-3 text-maroon underline" data-copy="join">Join the Family</a>
+            </div>
+            <p id="tree-status" role="status" class="mt-6 text-gray-700" data-copy="loading">Loading…</p>
+            <form id="tree-correction" class="mt-10 p-6 rounded-2xl border bg-white hidden">
+                <label for="correction-message" class="font-semibold" data-copy="suggest">Suggest a family tree correction</label>
+                <textarea id="correction-message" required maxlength="1200" rows="3" class="block w-full border rounded-xl p-3 mt-3"></textarea>
+                <button class="mt-3 bg-maroon text-white rounded-xl px-5 min-h-11" data-copy="send">Send for review</button>
+                <p id="correction-status" role="status" class="mt-3"></p>
+            </form>
+        </section>
+    </main>
+
+    <footer class="bg-gray-900 text-white pt-16 pb-8 border-t-4 border-maroon mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
+                <div class="space-y-4">
+                    <a href="index.html" class="text-2xl font-heading font-bold text-white tracking-wider flex items-center gap-2">
+                        <img src="logo.png" alt="Logo" class="h-10 w-auto inline-block object-contain">
+                        EDATHARA
+                    </a>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        Preserving the rich heritage and traditions of our ancestors while fostering unity among the present and future generations.
+                    </p>
+                    
+                </div>
+                <div>
+                    <h4 class="text-lg font-heading font-bold mb-6 text-gold relative inline-block">Quick Links<span class="absolute bottom-0 left-0 w-1/2 h-0.5 bg-maroon -mb-2"></span></h4>
+                    <ul class="space-y-3">
+                        <li><a href="about.html" class="text-gray-400 hover:text-white transition-colors flex items-center gap-2"><i class="fa-solid fa-angle-right text-xs text-maroon"></i> About Us</a></li>
+                        <li><a href="family-tree.html" class="text-gray-400 hover:text-white transition-colors flex items-center gap-2"><i class="fa-solid fa-angle-right text-xs text-maroon"></i> Family Tree</a></li>
+                        <li><a href="events.html" class="text-gray-400 hover:text-white transition-colors flex items-center gap-2"><i class="fa-solid fa-angle-right text-xs text-maroon"></i> Events</a></li>
+                        <li><a href="gallery.html" class="text-gray-400 hover:text-white transition-colors flex items-center gap-2"><i class="fa-solid fa-angle-right text-xs text-maroon"></i> Photo Gallery</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-heading font-bold mb-6 text-gold relative inline-block">Support<span class="absolute bottom-0 left-0 w-1/2 h-0.5 bg-maroon -mb-2"></span></h4>
+                    <ul class="space-y-3">
+                        <li><a href="announcements.html" class="text-gray-400 hover:text-white transition-colors flex items-center gap-2"><i class="fa-solid fa-angle-right text-xs text-maroon"></i> Announcements</a></li>
+                        <li><a href="donations.html" class="text-gray-400 hover:text-white transition-colors flex items-center gap-2"><i class="fa-solid fa-angle-right text-xs text-maroon"></i> Make a Donation</a></li>
+                        <li><a href="privacy.html" class="text-gray-400 hover:text-white transition-colors flex items-center gap-2"><i class="fa-solid fa-angle-right text-xs text-maroon"></i> Privacy Policy</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-heading font-bold mb-6 text-gold relative inline-block">Family Motto<span class="absolute bottom-0 left-0 w-1/2 h-0.5 bg-maroon -mb-2"></span></h4>
+                    <blockquote class="italic text-gray-400 border-l-4 border-maroon pl-4 py-1 mb-6">"United we stand, preserving our past, building our future."</blockquote>
+                </div>
+            </div>
+            <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-gray-500">
+                <p>&copy; 2026 Edathara Kudumbayogam. All rights reserved.</p>
+                <p class="mt-2 md:mt-0">Designed with <i class="fa-solid fa-heart text-maroon mx-1" aria-hidden="true"></i><span class="sr-only">love</span> for the Family by <a class="font-semibold text-gold underline underline-offset-2 hover:text-white" href="https://alvinthomas206.vercel.app/">alvinthomas206</a></p>
+            </div>
+        </div>
+    </footer>
+    <script type="module" src="js/auth-state.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const btn = document.getElementById('mobile-menu-btn');
+            const menu = document.getElementById('mobile-menu');
+            if(btn && menu) btn.addEventListener('click', () => menu.classList.toggle('hidden'));
+            
+            const observer = new IntersectionObserver((entries, obs) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        obs.unobserve(entry.target);
+                    }
+                });
+            }, { root: null, rootMargin: '0px', threshold: 0.1 });
+            document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+        });
+    </script>
+    <script type="module" src="js/family-tree.js?v=tree-feedback"></script>
+</body>
+</html>

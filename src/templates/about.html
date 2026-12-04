@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us | Edathara Kudumbayogam</title>
+    <meta name="description" content="Official website of Edathara Kudumbayogam - A Kerala-based family association preserving heritage and unity.">
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="logo.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { maroon: '#800000', gold: '#FFD700', darkgreen: '#006400', cream: '#FFFDD0', lightgold: '#FFE55C' },
+                    fontFamily: { sans: ['Poppins', 'sans-serif'], heading: ['Outfit', 'sans-serif'] },
+                    boxShadow: { 'glass': '0 8px 32px 0 rgba(31, 38, 135, 0.37)' }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #fbf8f0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        h1, h2, h3, h4, h5, h6 { font-family: 'Outfit', sans-serif; }
+        main { flex: 1; }
+
+        .about-wrap { width: min(100% - 3rem, 74rem); margin-inline: auto; }
+        .about-hero {
+            background: #f3eadb;
+            border-bottom: 1px solid #ebdfce;
+            padding: clamp(1.15rem, 4vw, 3.5rem) 0;
+        }
+        .about-hero-panel {
+            display: grid;
+            grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+            border-radius: 1.4rem;
+            overflow: hidden;
+            background: #651719;
+            color: #fff9ed;
+        }
+        .about-hero-copy {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: center;
+            padding: clamp(1.45rem, 4.6vw, 4.3rem);
+        }
+        .about-hero-copy h1 {
+            max-width: 11ch;
+            margin: 0;
+            font-size: clamp(2.6rem, 6.4vw, 5.1rem);
+            line-height: .99;
+            font-weight: 700;
+            letter-spacing: -.036em;
+            color: #fff9ed;
+        }
+        .about-hero-copy h1 span { color: #f1ce81; }
+        .about-hero-copy p {
+            margin: 1.15rem 0 0;
+            max-width: 31ch;
+            color: #f6e1d9;
+            font-size: clamp(.95rem, 1.5vw, 1.08rem);
+            line-height: 1.75;
+        }
+        .about-hero-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: .55rem 1.15rem;
+            margin-top: 1.5rem;
+        }
+        .about-hero-actions a, .about-tree-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 2.75rem;
+            gap: .5rem;
+            font-size: .9rem;
+            font-weight: 600;
+        }
+        .about-primary {
+            background: #f4d382;
+            color: #38201b;
+            padding: .55rem 1rem;
+            border-radius: .55rem;
+        }
+        .about-primary:hover { background: #ffe4a4; }
+        .about-secondary { color: #fff5e3; text-decoration: underline; text-underline-offset: .22em; }
+        .about-secondary:hover { color: #f4d382; }
+        .about-hero-photo { position: relative; min-height: 25rem; margin: 0; background: #ad8369; }
+        .about-hero-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 48% 50%; }
+        .about-hero-photo figcaption {
+            position: absolute;
+            inset: auto 0 0;
+            padding: 2rem clamp(1rem, 3vw, 1.6rem) .9rem;
+            background: linear-gradient(transparent, #2b1a138f);
+            color: white;
+            font-size: .86rem;
+        }
+        .about-history {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+            align-items: start;
+            gap: clamp(1.8rem, 5vw, 4.5rem);
+            padding: clamp(2.6rem, 7vw, 5.5rem) 0;
+            scroll-margin-top: 5.75rem;
+        }
+        .about-history h2, .about-purpose h2 {
+            color: #391f23;
+            font-size: clamp(1.9rem, 4vw, 3.2rem);
+            line-height: 1.08;
+            letter-spacing: -.02em;
+            font-weight: 650;
+            margin: 0 0 .95rem;
+        }
+        .about-history-copy { max-width: 48rem; }
+        .about-history-copy p {
+            font-family: 'Noto Sans Malayalam', 'Nirmala UI', 'Malayalam Sangam MN', sans-serif;
+            color: #504744;
+            font-size: clamp(1rem, 1.75vw, 1.13rem);
+            line-height: 1.95;
+            margin: 0 0 1.1em;
+            overflow-wrap: anywhere;
+        }
+        .about-history-copy p:last-child { margin-bottom: 0; }
+        .about-emblem {
+            margin: 0;
+            padding: 1.15rem;
+            display: grid;
+            gap: .85rem;
+            justify-items: start;
+            align-content: start;
+            border: 1px solid #ebddc9;
+            border-radius: 1rem;
+            background: #f7efe1;
+            max-width: 17rem;
+        }
+        .about-emblem img { width: clamp(5.3rem, 12vw, 8.5rem); height: auto; border-radius: .4rem; }
+        .about-emblem figcaption { color: #6d5548; font-size: .86rem; line-height: 1.6; }
+        .about-emblem strong { display: block; color: #64302b; font-size: .95rem; }
+        .about-motto {
+            margin: 0 0 1.15rem;
+            border-inline-start: 3px solid #b58246;
+            padding-inline-start: .8rem;
+            color: #684942;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.12rem;
+            line-height: 1.45;
+        }
+        .about-purpose {
+            background: #f3eadb;
+            border-top: 1px solid #ebdfce;
+            padding: clamp(2.1rem, 5vw, 4rem) 0;
+        }
+        .about-purpose-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+        .about-purpose-grid article {
+            padding: clamp(1.15rem, 3vw, 1.7rem);
+            background: #fffdf7;
+            border: 1px solid #ebdfce;
+            border-top: 3px solid #944241;
+            border-radius: .85rem;
+        }
+        .about-purpose-grid article:nth-child(2) { border-top-color: #a37b41; }
+        .about-purpose-grid h3 {
+            display: flex;
+            align-items: center;
+            gap: .55rem;
+            margin: 0 0 .4rem;
+            color: #572428;
+            font-size: 1.35rem;
+            font-weight: 700;
+        }
+        .about-purpose-grid h3 i { font-size: .95rem; }
+        .about-purpose-grid p { margin: 0; color: #524642; line-height: 1.7; }
+        .about-tree-link { margin-top: .8rem; color: #792522; text-decoration: underline; text-underline-offset: .23em; }
+        .about-page a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+        @media (max-width: 800px) {
+            .about-hero-panel, .about-history { grid-template-columns: minmax(0, 1fr); }
+            .about-hero-copy h1 { max-width: 14ch; }
+            .about-hero-photo { min-height: clamp(12.5rem, 45vw, 23rem); }
+            .about-history-aside { display: flex; flex-wrap: wrap; gap: .85rem 1.5rem; align-items: center; }
+            .about-motto { max-width: 16rem; margin-bottom: 0; }
+            .about-emblem { display: flex; align-items: center; max-width: none; padding: .7rem; }
+            .about-emblem img { width: 3.4rem; }
+        }
+        @media (max-width: 510px) {
+            .about-wrap { width: min(100% - 1.5rem, 74rem); }
+            .about-hero-panel { border-radius: 1rem; }
+            .about-hero-copy p { margin-top: .85rem; }
+            .about-hero-actions { margin-top: 1rem; }
+            .about-purpose-grid { grid-template-columns: minmax(0, 1fr); }
+        }
+    </style>
+    <meta name="theme-color" content="#800000">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/edathara-192.png">
+    <script src="js/pwa.js" defer></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;500&amp;display=swap">
+</head>
+<body class="text-gray-800 antialiased selection:bg-maroon selection:text-gold">
+
+    <nav id="navbar" class="fixed w-full z-50 transition-all duration-300 bg-white shadow-md border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex-shrink-0 flex items-center">
+                    <a href="index.html" class="text-xl md:text-2xl font-heading font-bold text-maroon tracking-wider flex items-center gap-2 drop-shadow-sm transition-colors" id="nav-brand">
+                        <img src="logo.png" alt="Logo" class="h-10 w-auto inline-block object-contain">
+                        EDATHARA <span class="hidden sm:inline">KUDUMBAYOGAM</span>
+                    </a>
+                </div>
+                <div class="hidden lg:flex space-x-1 items-center">
+                    <a href="index.html" class="nav-link text-gray-700 hover:text-maroon px-3 py-2 rounded-md text-sm font-medium transition-colors">Home</a>
+                    <a href="about.html" aria-current="page" class="nav-link text-maroon font-bold px-3 py-2 rounded-md text-sm transition-colors">About</a>
+                    <a href="family-tree.html" class="nav-link text-gray-700 hover:text-maroon px-3 py-2 rounded-md text-sm font-medium transition-colors">Family Tree</a>
+                    <a href="events.html" class="nav-link text-gray-700 hover:text-maroon px-3 py-2 rounded-md text-sm font-medium transition-colors">Events</a>
+                    <a href="gallery.html" class="nav-link text-gray-700 hover:text-maroon px-3 py-2 rounded-md text-sm font-medium transition-colors">Gallery</a>
+                    <a href="announcements.html" class="nav-link text-gray-700 hover:text-maroon px-3 py-2 rounded-md text-sm font-medium transition-colors">Announcements</a>
+                    <a href="donations.html" class="nav-link text-gray-700 hover:text-maroon px-3 py-2 rounded-md text-sm font-medium transition-colors">Donations</a>
+                    <a href="contact.html" class="nav-link text-gray-700 hover:text-maroon px-3 py-2 rounded-md text-sm font-medium transition-colors">Contact</a>
+                    <a id="auth-btn-desktop" href="login.html" class="bg-maroon text-white hover:bg-maroon/90 px-5 py-2 rounded-full text-sm font-medium transition-all shadow-lg shadow-maroon/30 ml-2">Login</a>
+                </div>
+                <div class="lg:hidden flex items-center">
+                    <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation" aria-controls="mobile-menu" aria-expanded="false" class="text-gray-800 hover:text-maroon focus:outline-none p-2">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden lg:hidden bg-white/95 backdrop-blur-xl border-t border-gray-200 absolute w-full shadow-2xl">
+            <div class="px-4 pt-2 pb-6 space-y-1">
+                <a href="index.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Home</a>
+                <a href="about.html" aria-current="page" class="mobile-link block px-3 py-3 text-base font-medium text-maroon hover:bg-cream rounded-md">About</a>
+                <a href="family-tree.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Family Tree</a>
+                <a href="events.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Events</a>
+                <a href="gallery.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Gallery</a>
+                <a href="announcements.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Announcements</a>
+                <a href="donations.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Donations</a>
+                <a href="contact.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Contact</a>
+                <a id="auth-btn-mobile" href="login.html" class="mobile-link block px-3 py-3 text-base font-medium text-maroon hover:bg-cream rounded-md border-t border-gray-100 mt-2 pt-4">Login / Sign Up</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="about-page pt-20">
+        <section class="about-hero" aria-labelledby="about-title">
+            <div class="about-wrap about-hero-panel">
+                <div class="about-hero-copy">
+                    <h1 id="about-title">About the <span>Edathara family</span></h1>
+                    <p>Preserving our family history and traditions, and keeping relatives connected across generations.</p>
+                    <div class="about-hero-actions">
+                        <a href="#about" class="about-primary">Read our history <span aria-hidden="true">↓</span></a>
+                        <a href="gallery.html" class="about-secondary">View the photo gallery</a>
+                    </div>
+                </div>
+                <figure class="about-hero-photo">
+                    <img src="Photos/IMG-20250831-WA0037.jpg" alt="Family members gathered outside a house with a tiled roof" width="1280" height="960" fetchpriority="high">
+                    <figcaption>An Edathara family gathering</figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <section id="about" class="about-wrap about-history" aria-labelledby="about-history-title">
+            <aside class="about-history-aside" aria-label="Edathara family heritage">
+                <blockquote class="about-motto">“A legacy woven with tradition, nurtured by unity.”</blockquote>
+                <figure class="about-emblem">
+                    <img src="Photos/fp2.jpg" alt="Edathara Golden Jubilee emblem" width="233" height="276" loading="lazy">
+                    <figcaption><strong>Golden Jubilee</strong> 1974–2024</figcaption>
+                </figure>
+            </aside>
+            <div class="about-history-copy">
+                <h2 id="about-history-title">A journey through generations</h2>
+                <div lang="ml">
+                    <p>എ.ഡി. മൂന്നാം ശതകത്തിൽ തന്നെ കുറവിലങ്ങാട് ക്രിസ്ത്യാനികളുടെ കേന്ദ്രമായിരുന്നതായും വിശുദ്ധ മർത്തമറിയം പള്ളി സ്ഥാപിക്കപ്പെട്ടതായും ചരിത്രകാരന്മാർ രേഖപ്പെടുത്തിയിട്ടുണ്ട്. അക്കാലത്ത് കൊടുങ്ങല്ലൂരിൽനിന്നും ക്രിസ്ത്യാനികളായി മാറിയ നാലു നമ്പൂതിരി കുടുംബങ്ങൾ കുറവിലങ്ങാട് പള്ളിയുടെ നാലുവശങ്ങളിൽ താമസമുറപ്പിച്ചു എന്നും അവരുടെ സന്തതിപരമ്പരയിൽപ്പെട്ടവരാണ് കുറവിലങ്ങാട് നസ്രാണികൾ എന്നും വിശ്വസിക്കപ്പെടുന്നു.</p>
+                    <p>നിഖ്യാസുന്നഹദോസ് തീരുമാന പ്രകാരം സെലൂക്യാ ആസ്ഥാനമാക്കി സ്ഥാപിച്ച കിഴക്കിന്റെ സിംഹാസനത്തിൽനിന്നും 16-ാം നൂറ്റാണ്ടുവരെ മലങ്കരയിലേക്ക് മെത്രാന്മാരെ അയച്ചിരുന്നതായും ചരിത്രകാരന്മാർ രേഖപ്പെടുത്തിയിട്ടുണ്ട്.</p>
+                    <p>ക്രിസ്തുവർഷം 1498-ൽ പോർച്ചുഗീസുകാരനായ വാസ്കോ ഡി ഗാമ കേരളത്തിൽ വരികയും ഇവിടുത്തെ സുറിയാനി ക്രിസ്ത്യാനികളെയും സുറിയാനി സഭയെയും പറ്റി മനസ്സിലാക്കി പോർച്ചുഗൽ സഭയ്ക്കും രാജാവിനും വിവരങ്ങൾ നൽകുകയും തുടർന്ന് പോർട്ടുഗീസുകാർ കേരളത്തിൽ എത്തി ഇവിടെ ഉണ്ടായിരുന്ന നാട്ടുരാജ്യങ്ങൾ പിടിച്ചടക്കി രാജ്യഭരണത്തിൽ ഏർപ്പെടുകയും ചെയ്തു. ആ കൂട്ടത്തിൽ പോർച്ചുഗീസ് മിഷനറിമാർ കേരളത്തിൽ പ്രവേശിക്കുകയും സുറിയാനി ക്രിസ്ത്യാനികളുടെ മേൽ ആധിപത്യം സ്ഥാപിക്കുന്നതിന് ശക്തമായ പ്രവർത്തനങ്ങൾ നടത്തുകയും ചെയ്തു.</p>
+                    <p>1599-ൽ നടന്ന ഉദയംപേരൂർ സുന്നഹദോസോടെ സുറിയാനി സഭയുടെമേൽ കത്തോലിക്കാ ആധിപത്യം അടിച്ചേൽപ്പിക്കപ്പെട്ടു. സുറിയാനി ക്രിസ്ത്യാനികളുടെ ആചാരങ്ങൾക്കു വിരുദ്ധമായ പല നിശ്ചയങ്ങളും പ്രസ്തുത സുന്നഹദോസിൽ കൈക്കൊണ്ടു. അതിൽ പ്രധാനമായത് പള്ളികളിൽ രൂപങ്ങൾവെച്ച് ആരാധന നടത്തണമെന്നതായിരുന്നു. വിഗ്രഹാരാധനയിൽ വിശ്വസിക്കാതിരുന്ന സുറിയാനിക്കാർ പ്രസ്തുത തീരുമാനങ്ങളെ എതിർത്തു. തുടർന്ന് മലങ്കര സുറിയാനിസഭയിലെ പല പള്ളികളിലും അന്തഃഛിദ്രങ്ങളും കലഹങ്ങളുമുണ്ടാവുകയും കുറേ പള്ളികൾ പൂർണ്ണമായും റോമൻ കത്തോലിക്കാ നിയന്ത്രണത്തിൽ വരികയും ബാക്കിയുള്ളവ സുറിയാനി പാരമ്പര്യത്തിൽ തുടരുകയും ചെയ്തു.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="about-purpose" aria-labelledby="about-purpose-title">
+            <div class="about-wrap">
+                <h2 id="about-purpose-title">Our mission and vision</h2>
+                <div class="about-purpose-grid">
+                    <article>
+                        <h3><i class="fa-solid fa-heart" aria-hidden="true"></i> Our mission</h3>
+                        <p>To foster unity, provide support during times of need, and celebrate our shared achievements as one family.</p>
+                    </article>
+                    <article>
+                        <h3><i class="fa-solid fa-tree" aria-hidden="true"></i> Our vision</h3>
+                        <p>A connected, prosperous, and culturally grounded Edathara family that leaves a positive mark on the world.</p>
+                    </article>
+                </div>
+                <a href="family-tree.html" class="about-tree-link">Explore the family tree <span aria-hidden="true">→</span></a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-900 text-white pt-16 pb-8 border-t-4 border-maroon mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
+                <div class="space-y-4">
+                    <a href="index.html" class="text-2xl font-heading font-bold text-white tracking-wider flex items-center gap-2">
+                        <img src="logo.png" alt="Logo" class="h-10 w-auto inline-block object-contain">
+                        EDATHARA
+                    </a>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        Preserving the rich heritage and traditions of our ancestors while fostering unity among the present and future generations.
+                    </p>
+                    
+                </div>
+                <div>
+                    <h4 class="text-lg font-heading font-bold mb-6 text-gold relative inline-block">Quick Links<span class="absolute bottom-0 left-0 w-1/2 h-0.5 bg-maroon -mb-2"></span></h4>
+                    <ul class="space-y-3">
+                        <li><a href="about.html" class="text-gray-400 hover:text-white transition-colors flex items-center gap-2"><i class="fa-solid fa-angle-right text-xs text-maroon"></i> About Us</a></li>
+                        <li><a href="family-tree.html" class="text-gray-400 hover:text-white transition-colors flex items-center gap-2"><i class="fa-solid fa-angle-right text-xs text-maroon"></i> Family Tree</a></li>
+                        <li><a href="events.html" class="text-gray-400 hover:text-white transition-colors flex items-center gap-2"><i class="fa-solid fa-angle-right text-xs text-maroon"></i> Events</a></li>
+                        <li><a href="gallery.html" class="text-gray-400 hover:text-white transition-colors flex items-center gap-2"><i class="fa-solid fa-angle-right text-xs text-maroon"></i> Photo Gallery</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-heading font-bold mb-6 text-gold relative inline-block">Support<span class="absolute bottom-0 left-0 w-1/2 h-0.5 bg-maroon -mb-2"></span></h4>
+                    <ul class="space-y-3">
+                        <li><a href="announcements.html" class="text-gray-400 hover:text-white transition-colors flex items-center gap-2"><i class="fa-solid fa-angle-right text-xs text-maroon"></i> Announcements</a></li>
+                        <li><a href="donations.html" class="text-gray-400 hover:text-white transition-colors flex items-center gap-2"><i class="fa-solid fa-angle-right text-xs text-maroon"></i> Make a Donation</a></li>
+                        <li><a href="privacy.html" class="text-gray-400 hover:text-white transition-colors flex items-center gap-2"><i class="fa-solid fa-angle-right text-xs text-maroon"></i> Privacy Policy</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-heading font-bold mb-6 text-gold relative inline-block">Family Motto<span class="absolute bottom-0 left-0 w-1/2 h-0.5 bg-maroon -mb-2"></span></h4>
+                    <blockquote class="italic text-gray-400 border-l-4 border-maroon pl-4 py-1 mb-6">"United we stand, preserving our past, building our future."</blockquote>
+                </div>
+            </div>
+            <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-gray-500">
+                <p>&copy; 2026 Edathara Kudumbayogam. All rights reserved.</p>
+                <p class="mt-2 md:mt-0">Designed with <i class="fa-solid fa-heart text-maroon mx-1" aria-hidden="true"></i><span class="sr-only">love</span> for the Family by <a class="font-semibold text-gold underline underline-offset-2 hover:text-white" href="https://alvinthomas206.vercel.app/">alvinthomas206</a></p>
+            </div>
+        </div>
+    </footer>
+    <script type="module" src="js/auth-state.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const btn = document.getElementById('mobile-menu-btn');
+            const menu = document.getElementById('mobile-menu');
+            btn.addEventListener('click', () => {
+                const hidden = menu.classList.toggle('hidden');
+                btn.setAttribute('aria-expanded', String(!hidden));
+            });
+        });
+    </script>
+</body>
+</html>

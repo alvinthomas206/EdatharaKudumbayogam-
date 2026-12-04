@@ -1,0 +1,76 @@
+:root { --dates-maroon: #800000; --dates-ink: #201e28; --dates-muted: #555060; --dates-line: #e9dcd8; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: #f7f7f8; color: var(--dates-ink); font: 400 1rem/1.6 Poppins, system-ui, sans-serif; }
+.dates-nav { background: #fff; border-bottom: 1px solid var(--dates-line); }
+.dates-nav nav, .dates-shell { width: min(100% - 2rem, 70rem); margin-inline: auto; }
+.dates-nav nav { min-height: 4.25rem; display: flex; align-items: center; justify-content: space-between; gap: .85rem; }
+.dates-nav a { color: var(--dates-maroon); font-weight: 600; }
+.dates-brand { display: inline-flex; align-items: center; gap: .5rem; text-decoration: none; }
+.dates-brand img { object-fit: contain; }
+.dates-shell { padding-block: 1.5rem 3rem; }
+.dates-hero { background: var(--dates-maroon); color: white; border-radius: 1.25rem; padding: clamp(1.25rem, 4vw, 2.75rem); margin-bottom: 1rem; }
+h1, h2 { margin: 0; font-family: Outfit, system-ui, sans-serif; line-height: 1.17; }
+h1 { font-size: clamp(1.8rem, 5vw, 3.25rem); }
+h2 { font-size: 1.45rem; color: var(--dates-maroon); }
+.dates-panel { min-width: 0; background: white; border: 1px solid var(--dates-line); border-radius: 1.15rem; padding: clamp(1rem, 3vw, 1.5rem); }
+.dates-today { background: #fffae9; margin-bottom: 1rem; }
+.dates-section-heading { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: baseline; justify-content: space-between; }
+.dates-section-heading time, .dates-panel p { color: var(--dates-muted); font-size: .9rem; }
+.dates-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.dates-list { list-style: none; padding: 0; margin: .6rem 0 0; }
+.dates-list li { padding: .65rem 0; overflow-wrap: anywhere; }
+.dates-list li + li { border-top: 1px solid var(--dates-line); }
+.dates-list strong, .dates-list small { display: block; }
+.dates-list small { color: var(--dates-muted); }
+#family-dates-form { margin-top: .85rem; display: grid; gap: .6rem; }
+#family-dates-form label { display: grid; gap: .25rem; font-size: .9rem; }
+#family-dates-form .dates-choice { display: flex; align-items: center; gap: .5rem; min-height: 2.25rem; }
+input:not([type="checkbox"]), button { min-width: 0; min-height: 2.75rem; border-radius: .6rem; border: 1px solid var(--dates-line); background: #fff; color: inherit; font: inherit; padding: .45rem .65rem; }
+input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid #a30000; outline-offset: 2px; }
+input[type="checkbox"] { accent-color: var(--dates-maroon); }
+button { cursor: pointer; font-weight: 600; }
+button:hover:not(:disabled) { border-color: var(--dates-maroon); }
+button:disabled { opacity: .45; cursor: default; }
+.dates-primary { background: var(--dates-maroon); color: #fff; justify-self: start; }
+.dates-actions { margin-top: .4rem; display: flex; flex-wrap: wrap; gap: .35rem; }
+.dates-actions button { font-size: .85rem; }
+.dates-panel p:empty, #dates-account-status:empty { display: none; }
+@media (max-width: 700px) { .dates-grid { grid-template-columns: minmax(0, 1fr); } }
+
+.dates-personal-birthday {
+    margin-top: .75rem;
+    padding: .8rem;
+    border: 1px solid var(--dates-line);
+    border-radius: .75rem;
+    background: #fffae9;
+}
+.dates-personal-birthday h3 { color: var(--dates-maroon); margin: 0; font-size: 1rem; }
+.dates-personal-birthday p { margin: .25rem 0; }
+.dates-personal-birthday a { color: var(--dates-maroon); }
+.dates-wishes {
+    width: min(100% - 1.5rem, 35rem);
+    max-height: calc(100dvh - 2rem);
+    overflow: auto;
+    border: 1px solid var(--dates-line);
+    border-radius: 1rem;
+    padding: clamp(1rem, 3vw, 1.5rem);
+    color: var(--dates-ink);
+}
+.dates-wishes::backdrop { background: #201e288c; }
+.dates-wishes h2 { min-width: 0; overflow-wrap: anywhere; }
+.dates-wishes p { margin: .3rem 0; overflow-wrap: anywhere; }
+.dates-wishes p:empty { display: none; }
+#birthday-wishes-date, #birthday-wishes-state, #birthday-wishes-feedback { color: var(--dates-muted); font-size: .9rem; }
+#birthday-wishes-list p { white-space: pre-wrap; }
+#birthday-wish-form { margin-top: .7rem; display: grid; gap: .4rem; }
+#birthday-wish-form label { font-weight: 600; }
+#birthday-wish-form textarea {
+    width: 100%;
+    resize: vertical;
+    font: inherit;
+    padding: .55rem;
+    border: 1px solid var(--dates-line);
+    border-radius: .6rem;
+}
+#birthday-wish-form textarea:focus-visible { outline: 2px solid #a30000; outline-offset: 2px; }

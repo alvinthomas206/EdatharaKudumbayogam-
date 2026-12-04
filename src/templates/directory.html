@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Family Directory | Edathara Kudumbayogam</title>
+    <meta name="description" content="Exclusive members directory of Edathara Kudumbayogam.">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="logo.png">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { maroon: '#800000', gold: '#FFD700', darkgreen: '#006400', cream: '#FFFDD0', lightgold: '#FFE55C' },
+                    fontFamily: { sans: ['Poppins', 'sans-serif'], heading: ['Outfit', 'sans-serif'] },
+                    boxShadow: { 'glass': '0 8px 32px 0 rgba(31, 38, 135, 0.37)' }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom CSS -->
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #f5f6f7; display: flex; flex-direction: column; min-height: 100vh; }
+        h1, h2, h3, h4, h5, h6 { font-family: 'Outfit', sans-serif; }
+    </style>
+    <link rel="stylesheet" href="member-profile-card.css?v=20261202-profile-back">
+    <link rel="stylesheet" href="family-directory.css?v=20261202-directory-profile">
+    <meta name="theme-color" content="#800000">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/edathara-192.png">
+    <script src="js/pwa.js" defer></script>
+</head>
+<body class="text-gray-800 antialiased selection:bg-maroon selection:text-gold">
+
+    <nav id="navbar" class="fixed w-full z-50 transition-all duration-300 bg-white shadow-md border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex-shrink-0 flex items-center">
+                    <a href="index.html" class="text-xl md:text-2xl font-heading font-bold text-maroon tracking-wider flex items-center gap-2 drop-shadow-sm transition-colors" id="nav-brand">
+                        <img src="logo.png" alt="Logo" class="h-10 w-auto inline-block object-contain">
+                        EDATHARA <span class="hidden sm:inline">KUDUMBAYOGAM</span>
+                    </a>
+                </div>
+                <div class="directory-nav-links hidden lg:flex items-center">
+                    <a href="index.html" class="nav-link text-gray-700 hover:text-maroon px-3 py-2 rounded-md text-sm font-medium transition-colors">Home</a>
+                    <a href="about.html" class="nav-link text-gray-700 hover:text-maroon px-3 py-2 rounded-md text-sm font-medium transition-colors">About</a>
+                    <a href="family-tree.html" class="nav-link text-gray-700 hover:text-maroon px-3 py-2 rounded-md text-sm font-medium transition-colors">Family Tree</a>
+                    <a href="events.html" class="nav-link text-gray-700 hover:text-maroon px-3 py-2 rounded-md text-sm font-medium transition-colors">Events</a>
+                    <a href="gallery.html" class="nav-link text-gray-700 hover:text-maroon px-3 py-2 rounded-md text-sm font-medium transition-colors">Gallery</a>
+                    <a href="announcements.html" class="nav-link text-gray-700 hover:text-maroon px-3 py-2 rounded-md text-sm font-medium transition-colors">Announcements</a>
+                    <a href="donations.html" class="nav-link text-gray-700 hover:text-maroon px-3 py-2 rounded-md text-sm font-medium transition-colors">Donations</a>
+                    <a href="contact.html" class="nav-link text-gray-700 hover:text-maroon px-3 py-2 rounded-md text-sm font-medium transition-colors">Contact</a>
+                    <a href="members.html" class="directory-nav-dashboard bg-gray-100 text-gray-800 hover:bg-gray-200 px-5 py-2 rounded-full text-sm font-medium transition-all ml-2"><i class="fa-solid fa-arrow-left mr-1" aria-hidden="true"></i> Dashboard</a>
+                    <button id="logout-btn-nav" aria-label="Sign out" class="bg-maroon text-white hover:bg-red-800 px-5 py-2 rounded-full text-sm font-medium transition-all shadow-md ml-2"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i></button>
+                </div>
+                <div class="lg:hidden flex items-center">
+                    <button id="mobile-menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu" class="text-gray-800 hover:text-maroon focus:outline-none p-2">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden lg:hidden bg-white/95 backdrop-blur-xl border-t border-gray-200 absolute w-full shadow-2xl">
+            <div class="px-4 pt-2 pb-6 space-y-1">
+                <a href="members.html" class="mobile-link block px-3 py-3 text-base font-bold text-darkgreen bg-gray-50 rounded-md mb-2"><i class="fa-solid fa-arrow-left mr-2"></i> Back to Dashboard</a>
+                <a href="index.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Home</a>
+                <!-- Rest of mobile links -->
+                <button id="logout-btn-mobile" class="w-full text-left px-3 py-3 text-base font-bold text-maroon hover:bg-red-50 rounded-md border-t border-gray-100 mt-2 pt-4"><i class="fa-solid fa-right-from-bracket mr-2"></i> Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-20 pb-16 flex-grow">
+        <header class="directory-hero">
+            <div class="directory-hero-content">
+                <p class="directory-secure-label"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span data-copy="directorySecure">Secure Members Area</span></p>
+                <h1><span data-copy="directoryFamily">Family</span> <span data-copy="directoryTitleWord">Directory</span></h1>
+                <p class="directory-hero-description" data-copy="directoryHero">Connecting Generations Through Heritage and Relationships</p>
+                <div class="mt-4" data-family-language-slot></div>
+            </div>
+        </header>
+        <div class="directory-container">
+            <section id="directory-overview" class="directory-summary" aria-label="Directory overview" hidden>
+                <div><span class="directory-stat-icon" aria-hidden="true"><i class="fa-solid fa-users"></i></span><strong id="directory-total"></strong><span data-copy="directoryTotal">Total Members</span></div>
+                <div><span class="directory-stat-icon" aria-hidden="true"><i class="fa-solid fa-house-user"></i></span><strong id="directory-branches-total"></strong><span data-copy="directoryBranches">Family Branches</span></div>
+                <div><span class="directory-stat-icon" aria-hidden="true"><i class="fa-solid fa-earth-americas"></i></span><strong id="directory-hometowns"></strong><span data-copy="directoryHometowns">Hometowns</span></div>
+                <div><span class="directory-stat-icon" aria-hidden="true"><i class="fa-solid fa-sitemap"></i></span><strong id="directory-generations-total"></strong><span data-copy="directoryGenerations">Generations</span></div>
+            </section>
+            <div class="directory-notice">
+                <p id="directory-status" role="status" data-copy="loading">Loading…</p>
+                <a id="directory-members-link" href="members.html" data-copy="members" hidden>Members Area</a>
+                <button id="directory-retry" type="button" data-copy="directoryRetry" hidden>Try again</button>
+            </div>
+            <section id="directory-tools" hidden>
+                <form id="directory-filters" class="directory-filters" role="search">
+                    <label class="directory-search">
+                        <span class="sr-only" data-copy="search">Search</span>
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        <input id="directory-search" type="search" maxlength="160" placeholder="Search by name, location, profession…">
+                    </label>
+                    <div class="directory-filter-controls">
+                        <label class="directory-select">
+                            <span class="sr-only" data-copy="branch">Family branch</span>
+                            <select id="directory-branch"></select>
+                        </label>
+                        <label class="directory-select">
+                            <span class="sr-only" data-copy="treeGeneration">Generation</span>
+                            <select id="directory-generation"></select>
+                        </label>
+                        <button type="submit" class="directory-apply">
+                            <i class="fa-solid fa-filter" aria-hidden="true"></i>
+                            <span data-copy="directoryApply">Apply</span>
+                        </button>
+                    </div>
+                </form>
+                <div class="directory-grid-heading">
+                    <h2><span class="directory-grid-icon" aria-hidden="true"><i class="fa-solid fa-address-book"></i></span><span data-copy="directoryGrid">Directory Grid</span></h2>
+                    <p id="directory-count" aria-live="polite"></p>
+                </div>
+                <div id="directory-grid" class="directory-grid"></div>
+                <p id="directory-empty" class="directory-empty" data-copy="noneFound" hidden>No relatives match your search.</p>
+                <div id="directory-pages" hidden class="mt-6 text-center">
+                    <button id="directory-previous" class="min-h-11 px-4 rounded-lg border disabled:opacity-50" data-copy="previous">Previous</button>
+                    <span id="directory-page" class="mx-3"></span>
+                    <button id="directory-next" class="min-h-11 px-4 rounded-lg border disabled:opacity-50" data-copy="next">Next</button>
+                </div>
+            </section>
+        </div>
+    </main>
+    <footer class="directory-footer">
+        <div class="directory-container">
+            <div class="directory-footer-top">
+                <div>
+                    <a class="directory-footer-brand" href="index.html"><img src="logo.png" alt="">Edathara</a>
+                    <p data-copy="directoryFooterAbout">Preserving our heritage and bringing family members together across generations.</p>
+                </div>
+                <div>
+                    <h2 data-copy="directoryMotto">Family Motto</h2>
+                    <blockquote data-copy="directoryMottoText">United we stand, preserving our past, building our future.</blockquote>
+                </div>
+            </div>
+            <div class="directory-footer-bottom">
+                <p>&copy; 2026 Edathara Kudumbayogam</p>
+                <p><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> <span data-copy="directorySecureFooter">Secure Directory</span></p>
+            </div>
+        </div>
+    </footer>
+    <script type="module" src="js/family-directory.js?v=20261202-profile-back"></script>
+</body>
+</html>

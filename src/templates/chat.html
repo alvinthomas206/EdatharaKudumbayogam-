@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+    <meta name="theme-color" content="#800000">
+    <title>Family Community | Edathara Kudumbayogam</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/edathara-192.png">
+    <link rel="stylesheet" href="family-chat.css?v=20261203-community">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Poppins:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="member-profile-card.css?v=20261202-profile-back">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="js/pwa.js" defer></script>
+</head>
+<body>
+    <header class="chat-nav">
+        <div class="chat-nav-inner">
+            <a class="chat-brand" href="index.html"><img src="logo.png" height="36" alt=""> Edathara</a>
+            <a class="chat-back" href="members.html">← Members Area</a>
+        </div>
+    </header>
+    <main class="chat-shell">
+        <header class="chat-title">
+            <h1 id="community-title">General family chat</h1>
+        </header>
+        <nav id="community-tabs" class="community-tabs" aria-label="Family community sections" hidden>
+            <button type="button" data-community-section="create" aria-controls="community-create" aria-pressed="false">Create post</button>
+            <button type="button" data-community-section="feed" aria-controls="community-feed" aria-pressed="false">Family posts</button>
+            <button type="button" data-community-section="chat" aria-controls="community-chat" aria-pressed="true">General chat</button>
+        </nav>
+        <section id="community-create" class="community-panel" aria-labelledby="community-title" hidden>
+            <form id="family-post-form" class="community-post-form">
+                <label for="family-post-photo">Photo</label>
+                <input id="family-post-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required>
+                <img id="family-post-preview" class="community-preview" alt="Selected photo preview" hidden>
+                <label for="family-post-caption">Caption (optional)</label>
+                <textarea id="family-post-caption" name="caption" rows="3" maxlength="800" placeholder="What would you like to share?"></textarea>
+                <button type="submit" class="community-primary">Publish post</button>
+                <p id="family-post-status" role="status"></p>
+            </form>
+        </section>
+        <section id="community-feed" class="community-panel" aria-labelledby="community-title" hidden>
+            <div class="community-feed">
+                <div class="community-feed-tools">
+                    <button id="family-feed-refresh" type="button">Refresh posts</button>
+                    <p id="family-feed-status" role="status"></p>
+                </div>
+                <div id="family-feed-list"></div>
+                <button id="family-feed-more" type="button" hidden>Load more posts</button>
+            </div>
+        </section>
+        <section id="community-chat" class="community-chat" aria-labelledby="community-title">
+        <div class="chat-status" role="status">
+            <p id="family-chat-status">Checking your membership…</p>
+            <button id="family-chat-retry" type="button" hidden>Try again</button>
+        </div>
+        <ol id="family-chat-messages" class="chat-messages" aria-label="Recent chat messages" hidden></ol>
+        <form id="family-chat-form" class="chat-composer" hidden>
+            <label for="chat-message">Message</label>
+            <textarea id="chat-message" name="message" rows="2" maxlength="1000" placeholder="Write a message…" required></textarea>
+            <button type="submit" disabled>Send</button>
+        </form>
+        </section>
+    </main>
+    <dialog id="post-comments" class="community-comments" aria-labelledby="post-comments-title">
+        <header>
+            <h2 id="post-comments-title">Comments</h2>
+            <button id="post-comments-close" type="button">Close</button>
+        </header>
+        <p id="post-comments-state" role="status"></p>
+        <ul id="post-comments-list"></ul>
+        <form id="post-comment-form">
+            <label for="post-comment-text">Write a comment</label>
+            <textarea id="post-comment-text" name="text" maxlength="500" rows="2" required></textarea>
+            <button type="submit" class="community-primary" disabled>Send comment</button>
+            <p id="post-comment-status" role="status"></p>
+        </form>
+    </dialog>
+    <script type="module" src="js/member-chat.js?v=20261203-community"></script>
+</body>
+</html>

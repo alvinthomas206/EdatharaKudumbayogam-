@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Edathara Kudumbayogam</title>
+    <meta name="description" content="Login to access the members area of Edathara Kudumbayogam.">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="logo.png">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { maroon: '#800000', gold: '#FFD700', darkgreen: '#006400', cream: '#FFFDD0', lightgold: '#FFE55C' },
+                    fontFamily: { sans: ['Poppins', 'sans-serif'], heading: ['Outfit', 'sans-serif'] },
+                    boxShadow: { 'glass': '0 8px 32px 0 rgba(31, 38, 135, 0.37)' }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom CSS -->
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #faf9f6; display: flex; flex-direction: column; min-height: 100vh; }
+        h1, h2, h3, h4, h5, h6 { font-family: 'Outfit', sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.25); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.18); }
+        .glass-card { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.3); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1); }
+        .fade-in { opacity: 0; transform: translateY(20px); transition: opacity 0.8s ease-out, transform 0.8s ease-out; }
+        .fade-in.visible { opacity: 1; transform: translateY(0); }
+        main { flex-grow: 1; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #800000; border-radius: 4px; }
+    </style>
+    <meta name="theme-color" content="#800000">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/edathara-192.png">
+    <script src="js/pwa.js" defer></script>
+</head>
+<body class="text-gray-800 antialiased selection:bg-maroon selection:text-gold">
+
+    <nav id="navbar" class="fixed w-full z-50 transition-all duration-300 bg-white shadow-md border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex-shrink-0 flex items-center">
+                    <a href="index.html" class="text-xl md:text-2xl font-heading font-bold text-maroon tracking-wider flex items-center gap-2 drop-shadow-sm transition-colors" id="nav-brand">
+                        <img src="logo.png" alt="Logo" class="h-10 w-auto inline-block object-contain">
+                        EDATHARA <span class="hidden sm:inline">KUDUMBAYOGAM</span>
+                    </a>
+                </div>
+                <div class="hidden lg:flex space-x-1 items-center">
+                    <a href="index.html" class="nav-link text-gray-700 hover:text-maroon px-3 py-2 rounded-md text-sm font-medium transition-colors">Home</a>
+                    <a href="about.html" class="nav-link text-gray-700 hover:text-maroon px-3 py-2 rounded-md text-sm font-medium transition-colors">About</a>
+                    <a href="family-tree.html" class="nav-link text-gray-700 hover:text-maroon px-3 py-2 rounded-md text-sm font-medium transition-colors">Family Tree</a>
+                    <a href="events.html" class="nav-link text-gray-700 hover:text-maroon px-3 py-2 rounded-md text-sm font-medium transition-colors">Events</a>
+                    <a href="gallery.html" class="nav-link text-gray-700 hover:text-maroon px-3 py-2 rounded-md text-sm font-medium transition-colors">Gallery</a>
+                    <a href="announcements.html" class="nav-link text-gray-700 hover:text-maroon px-3 py-2 rounded-md text-sm font-medium transition-colors">Announcements</a>
+                    <a href="donations.html" class="nav-link text-gray-700 hover:text-maroon px-3 py-2 rounded-md text-sm font-medium transition-colors">Donations</a>
+                    <a href="contact.html" class="nav-link text-gray-700 hover:text-maroon px-3 py-2 rounded-md text-sm font-medium transition-colors">Contact</a>
+                    <a id="auth-btn-desktop" href="login.html" class="bg-maroon text-white hover:bg-maroon/90 px-5 py-2 rounded-full text-sm font-medium transition-all shadow-lg shadow-maroon/30 ml-2">Login</a>
+                </div>
+                <div class="lg:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-gray-800 hover:text-maroon focus:outline-none p-2">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden lg:hidden bg-white/95 backdrop-blur-xl border-t border-gray-200 absolute w-full shadow-2xl">
+            <div class="px-4 pt-2 pb-6 space-y-1">
+                <a href="index.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Home</a>
+                <a href="about.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">About</a>
+                <a href="family-tree.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Family Tree</a>
+                <a href="events.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Events</a>
+                <a href="gallery.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Gallery</a>
+                <a href="announcements.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Announcements</a>
+                <a href="donations.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Donations</a>
+                <a href="contact.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Contact</a>
+                <a id="auth-btn-mobile" href="login.html" class="mobile-link block px-3 py-3 text-base font-medium text-maroon hover:bg-cream rounded-md border-t border-gray-100 mt-2 pt-4">Login / Sign Up</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex items-center justify-center pt-20 pb-12 bg-cream relative overflow-hidden">
+        <!-- Decorative elements -->
+        <div class="absolute top-0 right-0 w-64 h-64 bg-gold rounded-full mix-blend-multiply filter blur-3xl opacity-20 -translate-y-1/2 translate-x-1/2"></div>
+        <div class="absolute bottom-0 left-0 w-80 h-80 bg-maroon rounded-full mix-blend-multiply filter blur-3xl opacity-10 translate-y-1/2 -translate-x-1/2"></div>
+
+        <div class="relative z-10 w-full max-w-md px-4 fade-in">
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white shadow-md text-3xl mb-4 text-maroon border border-gray-100">
+                    <img src="logo.png" alt="Logo" class="h-10 w-auto inline-block object-contain drop-shadow-sm">
+                </div>
+                <h1 class="text-3xl font-heading font-bold text-gray-900">Edathara Family</h1>
+                <p class="text-gray-600 mt-2" id="auth-subtitle">Sign in to access the exclusive members area</p>
+                <div class="mt-4" data-family-language-slot></div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-8 relative overflow-hidden shadow-2xl border-white/50">
+                <!-- Tabs -->
+                <div class="flex mb-8 bg-gray-100 p-1 rounded-lg">
+                    <button id="tab-login" data-copy="signIn" class="flex-1 py-2 text-sm font-bold rounded-md bg-white text-maroon shadow-sm transition-all duration-200">Login</button>
+                    <button id="tab-signup" class="flex-1 py-2 text-sm font-medium rounded-md text-gray-500 hover:text-gray-700 transition-all duration-200" data-copy="join">Join the Family</button>
+                </div>
+
+                <!-- Error Message Container -->
+                <div role="status" id="auth-error" class="hidden mb-4 p-3 rounded-lg bg-red-50 text-red-600 text-sm border border-red-100 items-start gap-2">
+                    <i class="fa-solid fa-circle-exclamation mt-0.5"></i>
+                    <span id="auth-error-text">An error occurred.</span>
+                </div>
+
+                <!-- Form -->
+                <form id="auth-form" class="space-y-5">
+                    
+                    <div id="signup-fields" class="hidden space-y-4">
+                        <div class="grid justify-items-center gap-2">
+                            <div class="grid h-24 w-24 place-items-center overflow-hidden rounded-full border-2 border-dashed border-gray-300 bg-gray-50">
+                                <i id="signup-photo-icon" class="fa-solid fa-user text-3xl text-gray-400" aria-hidden="true"></i>
+                                <img id="signup-photo-preview" alt="" class="hidden h-full w-full object-cover">
+                            </div>
+                            <label class="grid gap-1 text-center">
+                                <span data-copy="signupPhoto">Profile photo (optional)</span>
+                                <input type="file" id="signup-photo" accept="image/jpeg,image/png,image/webp" class="w-full max-w-xs rounded-lg border p-2 text-sm">
+                            </label>
+                        </div>
+                        <label class="grid gap-1"><span data-copy="signupName">Full name *</span><input id="fullname" autocomplete="name" maxlength="120" class="w-full border rounded-lg px-3 py-3"></label>
+                        <label class="grid gap-1"><span data-copy="nameMl">Name in Malayalam (optional)</span><input id="name-ml" maxlength="120" class="w-full border rounded-lg px-3 py-3"></label>
+                        <label class="grid gap-1"><span data-copy="signupPhone">Phone number *</span><input type="tel" id="phone" autocomplete="tel" maxlength="40" class="w-full border rounded-lg px-3 py-3"></label>
+                        <label class="grid gap-1"><span data-copy="signupAddress">Address / Location</span><input id="address" autocomplete="street-address" maxlength="400" class="w-full border rounded-lg px-3 py-3"></label>
+                        <label class="grid gap-1"><span data-copy="homeMap">Home Google Maps link (optional)</span><input id="home-map" type="url" inputmode="url" maxlength="1500" aria-describedby="signup-map-help" class="w-full border rounded-lg px-3 py-3"><small id="signup-map-help" data-copy="homeMapHelp">Paste a Google Maps share link. Your address-sharing setting also controls who can see this link.</small></label>
+                        <label class="grid gap-1"><span data-copy="hometownOptional">Hometown (optional)</span><input id="hometown" maxlength="100" class="w-full border rounded-lg px-3 py-3"></label>
+                        <label class="grid gap-1"><span data-copy="countryOptional">Country (optional)</span><input id="country" autocomplete="country-name" maxlength="64" class="w-full border rounded-lg px-3 py-3"></label>
+                        <label class="grid gap-1"><span data-copy="signupOccupation">Occupation</span><input id="occupation" autocomplete="organization-title" maxlength="120" class="w-full border rounded-lg px-3 py-3"></label>
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <label class="grid min-w-0 gap-1">
+                                <span data-copy="signupBranch">Family branch *</span>
+                                <select id="branch" class="w-full border rounded-lg bg-white px-3 py-3">
+                                    <option value="" data-copy="chooseBranch">Select branch</option>
+                                    <option>Edathara</option>
+                                    <option>Thanimootil</option>
+                                    <option>Naduvilevidu</option>
+                                    <option>Moolayil</option>
+                                    <option>Ovelil</option>
+                                    <option value="__custom" data-copy="customBranch">Other (type a branch)</option>
+                                </select>
+                            </label>
+                            <label id="custom-branch-field" class="hidden grid min-w-0 gap-1">
+                                <span data-copy="typeBranch">Enter your family branch</span>
+                                <input id="custom-branch" maxlength="100" class="w-full border rounded-lg px-3 py-3">
+                            </label>
+                            <label class="grid min-w-0 gap-1">
+                                <span data-copy="signupGeneration">Generation</span>
+                                <select id="generation" class="w-full border rounded-lg bg-white px-3 py-3">
+                                    <option value="" data-copy="chooseOptional">Select if known</option>
+                                    <option>1st Generation</option><option>2nd Generation</option>
+                                    <option>3rd Generation</option><option>4th Generation</option>
+                                    <option>5th Generation</option><option>6th Generation</option>
+                                    <option>7th Generation</option><option>8th Generation</option>
+                                    <option>9th Generation</option><option>10th Generation</option>
+                                </select>
+                            </label>
+                            <label class="grid min-w-0 gap-1">
+                                <span data-copy="signupBloodGroup">Blood group</span>
+                                <select id="blood-group" class="w-full border rounded-lg bg-white px-3 py-3">
+                                    <option value="" data-copy="chooseOptional">Select if known</option>
+                                    <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                                    <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+                                </select>
+                            </label>
+                            <label class="grid min-w-0 gap-1"><span data-copy="signupDob">Date of birth</span><input type="date" id="dob" autocomplete="bday" class="w-full border rounded-lg px-3 py-3"></label>
+                            <label class="grid min-w-0 gap-1">
+                                <span data-copy="signupMaritalStatus">Marital status</span>
+                                <select id="marital-status" class="w-full border rounded-lg bg-white px-3 py-3">
+                                    <option value="" data-copy="chooseOptional">Select if known</option>
+                                    <option value="Single" data-copy="single">Single</option>
+                                    <option value="Married" data-copy="married">Married</option>
+                                    <option value="Widowed" data-copy="widowed">Widowed</option>
+                                </select>
+                            </label>
+                            <label class="grid min-w-0 gap-1">
+                                <span data-copy="signupGender">Gender</span>
+                                <select id="gender" class="w-full border rounded-lg bg-white px-3 py-3">
+                                    <option value="" data-copy="chooseOptional">Select if known</option>
+                                    <option value="Male" data-copy="male">Male</option>
+                                    <option value="Female" data-copy="female">Female</option>
+                                </select>
+                            </label>
+                        </div>
+                        <label class="grid gap-1"><span data-copy="signupAbout">About me</span><textarea id="about" maxlength="1200" rows="3" class="w-full border rounded-lg px-3 py-3"></textarea></label>
+                        <label class="flex items-start gap-2 text-sm text-gray-700"><input type="checkbox" id="signup-share-photo" class="mt-1" checked><span data-copy="signupSharePhoto">Show my photo to registered relatives and on my family tree entry once my account is matched.</span></label>
+                        <label class="flex items-start gap-2 text-sm text-gray-700"><input type="checkbox" id="signup-share-details" class="mt-1" checked><span data-copy="signupShareDetails">After approval, share my phone, email, full address, birth date, marital status, blood group, occupation, and About with approved relatives.</span></label>
+                        <p class="text-sm text-gray-600" data-copy="signupPrivacy">Registered relatives can see your name, branch, hometown, country and generation. You can change individual sharing options in Edit Profile.</p>
+                    </div>
+                    <div id="email-field">
+                        <label class="block text-sm font-medium text-gray-700 mb-1" data-copy="email" for="email">Email Address</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                                <i class="fa-solid fa-envelope"></i>
+                            </div>
+                            <input type="email" id="email" required class="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-maroon focus:border-maroon sm:text-sm transition-colors outline-none bg-white/80" placeholder="you@example.com">
+                        </div>
+                    </div>
+
+                    <div id="password-field">
+                        <label class="block text-sm font-medium text-gray-700 mb-1" data-copy="password" for="password">Password</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                                <i class="fa-solid fa-lock"></i>
+                            </div>
+                            <input type="password" id="password" required minlength="6" class="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-maroon focus:border-maroon sm:text-sm transition-colors outline-none bg-white/80" placeholder="••••••••">
+                        </div>
+                    </div>
+
+                    <div id="forgot-password-container" class="flex items-center justify-end">
+                        <button type="button" id="reset-password" class="min-h-11 text-sm font-medium text-maroon" data-copy="reset">Forgot your password?</button>
+                    </div>
+
+                    <button type="submit" id="submit-btn" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-bold text-white bg-maroon hover:bg-red-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-maroon transition-colors shadow-lg shadow-maroon/20">
+                        Sign In
+                    </button>
+                </form>
+            </div>
+            
+            <div class="text-center mt-6">
+                <a href="index.html" class="text-sm text-gray-500 hover:text-maroon transition-colors flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-arrow-left"></i> Back to Home
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-gray-900 text-white py-6 border-t border-gray-800 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center text-sm text-gray-500">
+            <p>&copy; 2026 Edathara Kudumbayogam. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Shared Firebase config and Auth State listener -->
+    <script type="module" src="js/auth-state.js"></script>
+    
+    <script type="module" src="js/member-login.js?v=signup-feedback"></script>
+</body>
+</html>

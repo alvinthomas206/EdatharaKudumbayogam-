@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Family Archives | Edathara Kudumbayogam</title>
+    <link rel="icon" href="logo.png">
+    <meta name="theme-color" content="#800000">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/edathara-192.png">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&amp;family=Poppins:wght@400;500;600;700&amp;display=swap">
+    <link rel="stylesheet" href="family-dates.css">
+    <link rel="stylesheet" href="family-archive.css">
+    <script src="js/pwa.js" defer></script>
+</head>
+<body>
+    <header class="dates-nav">
+        <nav aria-label="Site navigation">
+            <a href="index.html" class="dates-brand"><img src="logo.png" alt="" width="36" height="36"> Edathara</a>
+            <a href="members.html">← Members Area</a>
+        </nav>
+    </header>
+    <main class="dates-shell archive-shell">
+        <header class="dates-hero archive-hero">
+            <h1>Family Archives</h1>
+            <p>Meeting minutes, private reunion photos, and stories shared by the family.</p>
+        </header>
+        <div id="archive-content" hidden>
+            <div class="archive-toolbar">
+                <nav class="archive-filters" aria-label="Archive categories">
+                    <a data-archive-type="" href="archive.html">All</a>
+                    <a data-archive-type="minutes" href="archive.html?type=minutes">Meeting Minutes</a>
+                    <a data-archive-type="album" href="archive.html?type=album">Private Photos</a>
+                    <a data-archive-type="story" href="archive.html?type=story">Family Stories</a>
+                </nav>
+                <a id="archive-admin-link" class="archive-admin-link" href="admin-dashboard.html#archive" hidden>Upload to Family Archives</a>
+            </div>
+            <div id="archive-entries" class="archive-entries"></div>
+        </div>
+        <p id="archive-status" role="status" class="dates-panel archive-status">Checking your membership…</p>
+    </main>
+    <script type="module" src="js/family-archive.js?v=20261204-archives"></script>
+</body>
+</html>
