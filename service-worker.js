@@ -1,4 +1,4 @@
-const cacheName = 'edathara-shell-20261203-2';
+const cacheName = 'edathara-shell-20261211-1';
 const staticFiles = new Set([
     'offline.html', 'icons/edathara-192.png', 'icons/edathara-512.png', 'icons/edathara-maskable-512.png',
     'family-directory.css', 'family-tree-demo.css', 'family-chat.css', 'member-profile-card.css', 'manifest.json', 'logo.png',

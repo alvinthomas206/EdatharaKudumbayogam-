@@ -3,13 +3,14 @@
     const root = document.documentElement;
     const themeColor = document.querySelector('meta[name="theme-color"]');
     const lightColor = themeColor?.content;
+    const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
     let choice = 'light';
     try { if (localStorage.getItem(key) === 'dark') choice = 'dark'; } catch { /* This tab can still switch themes. */ }
     let toggle;
     function apply() {
         root.dataset.theme = choice;
         toggle?.setAttribute('aria-pressed', String(choice === 'dark'));
-        if (themeColor) themeColor.content = choice === 'dark' ? '#02111b' : lightColor;
+        if (themeColor) themeColor.content = standalone || choice === 'dark' ? '#02111b' : lightColor;
     }
     apply();
     document.addEventListener('DOMContentLoaded', () => {

@@ -1,3 +1,4 @@
+import { setDirectMessages } from './direct-messages.js';
 import { setPostsAccount, showPostsSection } from './family-posts.js';
 import { auth, db } from './firebase-config.js';
 import { canUseMemberTools, isAdmin, memberProfile } from './membership.js?v=20261202-chat';
@@ -15,6 +16,8 @@ const chat = collection(db, 'familyChat');
 const latest = query(chat, orderBy('createdAt', 'desc'), limit(50));
 const timestampFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'short', timeStyle: 'short' });
 let account = null;
+let directAccount = null;
+let chatName = '';
 let disconnect;
 let ready = false;
 let pending = false;
@@ -23,7 +26,7 @@ let profileCards = null;
 let activeSection = 'chat';
 const tabs = document.getElementById('community-tabs');
 const sectionButtons = [...tabs.querySelectorAll('[data-community-section]')];
-const sections = { create: 'Create a post', feed: 'Family posts', chat: 'General family chat' };
+const sections = { create: 'Create a post', feed: 'Family posts', chat: 'General family chat', messages: 'Messages' };
 
 function showCommunity(section) {
     activeSection = section;
@@ -34,6 +37,7 @@ function showCommunity(section) {
         document.getElementById(control.getAttribute('aria-controls')).hidden = !selected;
     }
     showPostsSection(section);
+    setDirectMessages(directAccount, profileCards, section === 'messages');
     listen();
 }
 
@@ -73,7 +77,11 @@ function senderAvatar(uid, name) {
 function renderMessages(snapshot) {
     const following = !list.childElementCount || list.scrollHeight - list.scrollTop - list.clientHeight < 56;
     list.replaceChildren(...[...snapshot.docs].reverse().map((row) => {
-        const { name, text, uid, createdAt } = row.data({ serverTimestamps: 'estimate' });
+        const { name: savedName, text, uid, createdAt } = row.data({ serverTimestamps: 'estimate' });
+        const viewer = account;
+        const cards = profileCards;
+        const own = uid === viewer.uid;
+        let name = own ? chatName : !savedName || /^(?:family committee|committee member)$/i.test(savedName) ? 'Family member' : savedName;
         const item = document.createElement('li');
         item.className = 'chat-message';
         item.classList.toggle('chat-message-own', uid === account?.uid);
@@ -82,7 +90,7 @@ function renderMessages(snapshot) {
         const heading = document.createElement('button');
         heading.type = 'button';
         heading.className = 'chat-sender';
-        heading.textContent = name + (uid === account.uid ? ' (you)' : '');
+        heading.textContent = name;
         heading.dataset.profileUid = uid;
         heading.setAttribute('aria-haspopup', 'dialog');
         heading.addEventListener('click', () => openSender(uid, name, heading));
@@ -99,6 +107,12 @@ function renderMessages(snapshot) {
             bubble.append(time);
         }
         item.append(senderAvatar(uid, name), bubble);
+        if (!own) void cards.name(uid).then(actual => {
+            if (!actual || account !== viewer || !item.isConnected || actual === name) return;
+            name = actual;
+            heading.textContent = name;
+            item.firstElementChild.replaceWith(senderAvatar(uid, name));
+        });
         return item;
     }));
     if (following) list.scrollTop = list.scrollHeight;
@@ -139,7 +153,8 @@ function listen() {
 
 async function openChat(user) {
     const request = ++authRequest;
-    account = null;
+    account = directAccount = null;
+    chatName = '';
     tabs.hidden = true;
     setPostsAccount(null);
     showCommunity('chat');
@@ -159,13 +174,16 @@ async function openChat(user) {
             status.textContent = 'Family chat opens after the family committee approves your membership.';
             return;
         }
-        account = { uid: user.uid, name: admin ? 'Family committee' : profile.fullName };
+        account = { uid: user.uid, name: admin ? 'Family committee' : profile.fullName, chatName: profile?.fullName };
+        chatName = profile?.fullName?.trim() || 'Family member';
+        directAccount = profile?.membershipStatus === 'approved' ? account : null;
+        tabs.querySelector('[data-community-section="messages"]').hidden = !directAccount;
         profileCards = memberProfileView({ uid: user.uid, profile, admin,
             fullAccess: admin || profile?.membershipStatus === 'approved' });
         setPostsAccount(account, profileCards, () => showCommunity('feed'));
         tabs.hidden = false;
         const requested = new URLSearchParams(location.search).get('section');
-        showCommunity(requested === 'feed' ? 'feed' : 'chat');
+        showCommunity(requested === 'messages' && directAccount ? 'messages' : requested === 'feed' ? 'feed' : 'chat');
     } catch (error) {
         console.error(error);
         if (request !== authRequest) return;
@@ -184,7 +202,8 @@ form.addEventListener('submit', async (event) => {
     if (!account || !ready || pending) return;
     const text = message.value.trim();
     if (!text || text.length > 1000) return;
-    const { uid, name } = account;
+    const { uid } = account;
+    const name = account.chatName?.trim() ? account.chatName : account.name;
     pending = true;
     send.disabled = true;
     try {

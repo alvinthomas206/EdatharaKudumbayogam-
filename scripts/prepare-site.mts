@@ -39,7 +39,7 @@ const relationshipPanel = await readFile(join(project, pageTemplateDirectory, 't
 for (const file of pageFiles) {
     const source = (await readFile(join(project, pageTemplateDirectory, file), 'utf8'))
         .replace('<!-- Shared member navigation -->', () => memberNavigation.trim())
-        .replace("<!-- Shared footer preferences -->", '<p class="site-design-credit">Designed with love for the Family by <a href="https://alvinthomas206.vercel.app/">alvinthomas206</a></p>')
+        .replace("<!-- Shared footer preferences -->", '<p class="site-design-credit">Designed with <span role="img" aria-label="love">&#9829;</span> for the Family by <a href="https://alvinthomas206.vercel.app/">alvinthomas206</a></p>')
         .replace('<!-- Shared tree relationship finder -->', () => relationshipPanel.trim())
         .replace('</head>', '    <link rel="stylesheet" href="/site-motion.css">\n    <script src="/js/site-theme.js"></script>\n</head>');
     for (const [photo] of source.matchAll(/Photos\/[A-Za-z0-9_.-]+\.(?:jpe?g|png|webp)(?=['"])/gi)) photos.add(photo);

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { deleteApp, initializeApp, type FirebaseApp } from 'firebase/app';
 import {
     collection, collectionGroup, connectFirestoreEmulator, deleteDoc, doc, getCountFromServer,
-    getDocFromServer, getDocsFromServer, getFirestore, limit, query, serverTimestamp, setDoc, updateDoc, writeBatch
+    getDocFromServer, getDocsFromServer, getFirestore, limit, query, serverTimestamp, setDoc, updateDoc, where, writeBatch
 } from 'firebase/firestore';
 import { familyCalendarDate } from '../src/browser/calendar-dates.ts';
 
@@ -174,6 +174,51 @@ try {
     assert.equal((await getDocFromServer(doc(approved, 'treePeople', 'kinship-feminine'))).data()?.kinshipTerms, 'feminine');
     await denied(updateDoc(doc(approved, 'treePeople', 'kinship-feminine'), { kinshipTerms: 'masculine' }));
     await denied(setDoc(doc(admin, 'treePeople', 'kinship-invalid'), { ...node, kinshipTerms: 'invalid' }));
+
+    const second = client('direct-peer');
+    const outsider = client('direct-outsider');
+    await setDoc(doc(seed, 'members', 'direct-peer'), {
+        uid: 'direct-peer', fullName: 'Direct peer', membershipStatus: 'approved'
+    });
+    await setDoc(doc(seed, 'members', 'direct-outsider'), {
+        uid: 'direct-outsider', fullName: 'Direct outsider', membershipStatus: 'approved'
+    });
+    await setDoc(doc(seed, 'admins', 'direct-outsider'), {});
+    const pair = ['approved', 'direct-peer'];
+    const directId = pair.join('~');
+    const directRef = (db: ReturnType<typeof client>, id = directId) => doc(db, 'directConversations', id);
+    function sendDirect(db: ReturnType<typeof client>, uid: string, members: string[], id: string, text: string) {
+        const thread = directRef(db, members.join('~'));
+        const batch = writeBatch(db);
+        batch.set(thread, { participants: members, lastMessageId: id, lastText: text, lastSender: uid,
+            lastMessageAt: serverTimestamp() }, { merge: true });
+        batch.set(doc(thread, 'messages', id), { sender: uid, text, createdAt: serverTimestamp() });
+        return batch.commit();
+    }
+    await sendDirect(approved, 'approved', pair, 'first', 'Private hello');
+    assert.equal((await getDocFromServer(directRef(second))).data()?.lastText, 'Private hello');
+    assert.equal((await getDocsFromServer(query(collection(directRef(second), 'messages'), limit(50)))).size, 1);
+    assert.equal((await getDocsFromServer(query(collection(second, 'directConversations'),
+        where('participants', 'array-contains', 'direct-peer')))).size, 1);
+    await denied(getDocFromServer(directRef(outsider)));
+    await denied(getDocFromServer(doc(directRef(outsider), 'messages', 'first')));
+    await denied(getDocsFromServer(query(collection(directRef(outsider), 'messages'), limit(50))));
+    await denied(getDocFromServer(directRef(visitor)));
+    await denied(getDocsFromServer(collection(second, 'directConversations')));
+    await denied(sendDirect(second, 'direct-peer', [...pair].reverse(), 'duplicate', 'Duplicate'));
+    await denied(sendDirect(second, 'approved', pair, 'forged', 'Forged sender'));
+    await denied(sendDirect(approved, 'approved', ['approved', 'pending'], 'blocked', 'Unapproved recipient'));
+    await denied(setDoc(doc(directRef(second), 'messages', 'standalone'), {
+        sender: 'direct-peer', text: 'No inbox update', createdAt: serverTimestamp()
+    }));
+    await denied(updateDoc(directRef(second), { lastText: 'Edited preview' }));
+    const firstAt = (await getDocFromServer(directRef(second))).data()?.lastMessageAt;
+    await updateDoc(directRef(second), { 'readAt.direct-peer': firstAt });
+    await denied(updateDoc(directRef(second), { 'readAt.approved': firstAt }));
+    await denied(deleteDoc(doc(directRef(second), 'messages', 'first')));
+    await sendDirect(second, 'direct-peer', pair, 'reply', 'Private reply');
+    assert.equal((await getDocFromServer(directRef(approved))).data()?.lastSender, 'direct-peer');
+    assert.equal((await getDocsFromServer(query(collection(directRef(approved), 'messages'), limit(50)))).size, 2);
 
     const message = { name: 'Example', branch: '', contactDetail: 'contact@example.test', message: 'Example', read: false };
     await denied(setDoc(doc(visitor, 'contactMessages', 'direct'), { ...message, createdAt: serverTimestamp() }));

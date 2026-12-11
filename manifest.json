@@ -7,7 +7,7 @@
   "start_url": "./members.html",
   "scope": "./",
   "display": "standalone",
-  "theme_color": "#800000",
+  "theme_color": "#02111b",
   "background_color": "#fffbeb",
   "icons": [
     { "src": "icons/edathara-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

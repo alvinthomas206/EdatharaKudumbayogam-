@@ -248,6 +248,68 @@ service cloud.firestore {
     match /{path=**}/memberSpecialDates/{id} {
       allow list: if memberToolsAccess();
     }
+
+    // Direct messages have no administrator access exception.
+    match /directConversations/{conversationId} {
+      function participant(data) {
+        return approved() && request.auth.uid in data.participants;
+      }
+      function otherMember(data) {
+        return data.participants[0] == request.auth.uid ? data.participants[1] : data.participants[0];
+      }
+      function registeredRecipient(data) {
+        let uid = otherMember(data);
+        let member = get(/databases/$(database)/documents/members/$(uid)).data;
+        return member.get('uid', '') == uid && member.membershipStatus == 'approved';
+      }
+      function validSummary(data) {
+        let message = getAfter(/databases/$(database)/documents/directConversations/$(conversationId)/messages/$(data.lastMessageId)).data;
+        return data.lastSender == request.auth.uid && data.lastMessageAt == request.time
+          && message.sender == request.auth.uid && message.createdAt == request.time
+          && data.lastText == message.text;
+      }
+      function createsConversation(data) {
+        let pair = data.participants;
+        return data.keys().hasOnly(['participants', 'lastMessageId', 'lastText', 'lastSender', 'lastMessageAt'])
+          && pair is list && pair.size() == 2 && pair[0] != pair[1]
+          && pair[0].matches('[A-Za-z0-9_-]{1,128}') && pair[1].matches('[A-Za-z0-9_-]{1,128}')
+          && conversationId == pair[0] + '~' + pair[1] && participant(data)
+          && !existsAfter(/databases/$(database)/documents/directConversations/$(pair[1] + '~' + pair[0]))
+          && registeredRecipient(data) && validSummary(data);
+      }
+      function updatesReceipt() {
+        let data = request.resource.data;
+        let before = resource.data.get('readAt', {});
+        let after = data.get('readAt', {});
+        let uid = request.auth.uid;
+        return data.diff(resource.data).affectedKeys().hasOnly(['readAt'])
+          && after.diff(before).affectedKeys().hasOnly([uid])
+          && after[uid] is timestamp && after[uid] <= resource.data.lastMessageAt
+          && (!(uid in before) || after[uid] >= before[uid]);
+      }
+      allow get, list: if participant(resource.data);
+      allow create: if createsConversation(request.resource.data);
+      allow update: if participant(resource.data) && ((request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessageId', 'lastText', 'lastSender', 'lastMessageAt'])
+          && registeredRecipient(resource.data) && validSummary(request.resource.data)) || updatesReceipt());
+
+      match /messages/{messageId} {
+        function conversation() {
+          return /databases/$(database)/documents/directConversations/$(conversationId);
+        }
+        function validMessage(data, thread) {
+          return participant(thread) && registeredRecipient(thread)
+            && data.keys().hasOnly(['sender', 'text', 'createdAt'])
+            && data.sender == request.auth.uid && data.createdAt == request.time
+            && data.text is string && data.text.size() <= 1000 && data.text.matches('(?s).*\\S.*')
+            && thread.lastMessageId == messageId && thread.lastMessageAt == request.time
+            && thread.lastSender == data.sender && thread.lastText == data.text;
+        }
+        allow get: if participant(get(conversation()).data);
+        allow list: if participant(get(conversation()).data) && request.query.limit <= 50;
+        allow create: if validMessage(request.resource.data, getAfter(conversation()).data);
+      }
+    }
+
     match /familyChat/{id} {
       function validSender(name) {
         return (admin() && name == 'Family committee')

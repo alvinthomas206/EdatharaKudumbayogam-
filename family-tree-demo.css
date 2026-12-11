@@ -474,3 +474,11 @@
     border-color: #ffd16a !important;
     box-shadow: 0 0 0 2px #ffd16a70, 0 0 12px #ffd16a55;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+    .tree-ancestor-trail path {
+        stroke-dasharray: 5 7;
+        animation: tree-highlight-flow 1.4s linear infinite;
+    }
+}
+@keyframes tree-highlight-flow { to { stroke-dashoffset: -24; } }

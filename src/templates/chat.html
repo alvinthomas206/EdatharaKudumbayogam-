@@ -24,6 +24,7 @@
             <button type="button" data-community-section="create" aria-controls="community-create" aria-pressed="false"><i class="fa-solid fa-square-plus" aria-hidden="true"></i>Create post</button>
             <button type="button" data-community-section="feed" aria-controls="community-feed" aria-pressed="false"><i class="fa-solid fa-images" aria-hidden="true"></i>Family posts</button>
             <button type="button" data-community-section="chat" aria-controls="community-chat" aria-pressed="true"><i class="fa-solid fa-comments" aria-hidden="true"></i>General chat</button>
+            <button type="button" data-community-section="messages" aria-controls="community-messages" aria-pressed="false" hidden><i class="fa-solid fa-envelope" aria-hidden="true"></i>Messages</button>
         </nav>
         <section id="community-create" class="community-panel" aria-labelledby="community-title" hidden>
             <form id="family-post-form" class="community-post-form">
@@ -69,6 +70,32 @@
             <textarea id="chat-message" name="message" rows="2" maxlength="1000" placeholder="Write a message…" required></textarea>
             <button type="submit" disabled>Send</button>
         </form>
+        </section>
+        <section id="community-messages" class="direct-messages" aria-labelledby="community-title" hidden>
+            <div class="direct-inbox">
+                <label for="direct-search">Find a member</label>
+                <input id="direct-search" type="search" placeholder="Name or username" autocomplete="off" maxlength="120">
+                <p id="direct-inbox-status" role="status">Loading conversations…</p>
+                <button id="direct-inbox-retry" type="button" hidden>Try again</button>
+                <ul id="direct-conversations" aria-label="Conversations"></ul>
+            </div>
+            <div class="direct-conversation">
+                <p id="direct-empty">Choose a conversation or find a member to start a private chat.</p>
+                <div id="direct-thread" hidden>
+                    <header class="direct-header">
+                        <button id="direct-back" type="button">← Messages</button>
+                        <button id="direct-profile" type="button" aria-haspopup="dialog"></button>
+                    </header>
+                    <p id="direct-thread-status" role="status"></p>
+                    <button id="direct-thread-retry" type="button" hidden>Reconnect</button>
+                    <ol id="direct-message-list" aria-label="Recent private messages"></ol>
+                    <form id="direct-form" class="chat-composer">
+                        <label for="direct-message">Private message</label>
+                        <textarea id="direct-message" name="message" rows="2" maxlength="1000" placeholder="Write a message…" required></textarea>
+                        <button type="submit" disabled>Send</button>
+                    </form>
+                </div>
+            </div>
         </section>
     </main>
     <dialog id="post-comments" class="community-comments" aria-labelledby="post-comments-title">

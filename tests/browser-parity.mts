@@ -487,7 +487,7 @@ try {
         }));
         await page.route(/\/js\/member-profile-view\.js(?:\?.*)?$/, (route) => route.fulfill({
             contentType: 'application/javascript',
-            body: "export const memberProfileView = () => ({ close() {}, open() {}, avatar: async () => '' });"
+            body: "export const memberProfileView = () => ({ close() {}, open() {}, avatar: async () => '', name: async () => '' });"
         }));
         await page.route('**/vendor/firebase/firebase-auth.js', (route) => route.fulfill({
             contentType: 'application/javascript',
@@ -508,6 +508,9 @@ try {
                 };
                 export const collection = (input, ...segments) => path(input, segments);
                 export const doc = collection;
+                export const collectionGroup = (_, collection) => [collection];
+                export class FieldPath {}
+                export const writeBatch = () => { throw new Error('Unexpected private message in General Chat fixture'); };
                 export const getCountFromServer = async (reference) => ({ data: () => ({ count: stored(reference).length }) });
                 export const orderBy = () => null;
                 export const limit = () => null;
@@ -533,7 +536,7 @@ try {
         await page.goto(upgraded + '/chat.html', { waitUntil: 'domcontentloaded' });
         const tabs = page.getByRole('navigation', { name: 'Family community sections' });
         await tabs.waitFor();
-        assert.deepEqual(await tabs.getByRole('button').allTextContents(), ['Create post', 'Family posts', 'General chat']);
+        assert.deepEqual(await tabs.getByRole('button').allTextContents(), ['Create post', 'Family posts', 'General chat', 'Messages']);
         await page.getByRole('heading', { name: 'General family chat' }).waitFor();
         await tabs.getByRole('button', { name: 'Create post' }).click();
         const photo = await sharp({ create: { width: 8, height: 8, channels: 3, background: '#800000' } }).png().toBuffer();

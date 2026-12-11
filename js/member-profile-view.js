@@ -35,6 +35,7 @@ async function readProfile(uid, viewer) {
 
 export function memberProfileView(viewer) {
     const avatars = new Map();
+    const names = new Map();
     let tree;
     let request = 0;
 
@@ -96,11 +97,17 @@ export function memberProfileView(viewer) {
         });
     }
 
+    function name(uid) {
+        if (!names.has(uid)) names.set(uid, readProfile(uid, viewer).then(profile => profile.fullName?.trim() || ''));
+        return names.get(uid);
+    }
+
     function close() {
         request++;
         avatars.clear();
+        names.clear();
         resetProfileCard();
     }
 
-    return { open, avatar, close };
+    return { open, avatar, name, close };
 }
