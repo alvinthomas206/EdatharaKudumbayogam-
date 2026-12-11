@@ -2,7 +2,7 @@ import { memberProfileView } from './member-profile-view.js?v=20261202-profile-b
 import { auth, db } from './firebase-config.js';
 import { cropProfilePhoto } from './profile-crop.js';
 import { readHomeMapInput } from './home-map.js';
-import { consumeSignupSuccess, showSuccess } from './success-notice.js';
+import { consumeSignupSuccess, showSuccess, showWarning } from './success-notice.js';
 import { canUseMemberTools, isAdmin, memberProfile, saveProfile } from './membership.js?v=20261202-chat';
 import { refreshFamilyLanguage, translate } from './family-language.js';
 import { profilePhoto, sharesFamilyPhoto } from './profile-photo.js';
@@ -216,6 +216,7 @@ form.addEventListener('submit', async (event) => {
     } catch (error) {
         console.error(error);
         errorBox.textContent = 'Unable to save your profile. Please try again.';
+        showWarning(errorBox.textContent);
         errorBox.classList.remove('hidden');
     } finally {
         submit.disabled = false;

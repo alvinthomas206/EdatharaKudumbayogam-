@@ -5,6 +5,14 @@ let container: HTMLElement | undefined;
 let hideNotice: (() => void) | undefined;
 
 export function showSuccess(title: string, detail = '') {
+    showNotice(title, detail, false);
+}
+
+export function showWarning(title: string, detail = '') {
+    showNotice(title, detail, true);
+}
+
+function showNotice(title: string, detail: string, warning: boolean) {
     hideNotice?.();
     if (!container) {
         container = document.createElement('aside');
@@ -14,12 +22,13 @@ export function showSuccess(title: string, detail = '') {
 
     const notice = document.createElement('div');
     notice.className = 'success-notice';
+    notice.dataset.tone = warning ? 'warning' : 'success';
     const mark = document.createElement('span');
     mark.className = 'success-notice-mark';
     mark.setAttribute('aria-hidden', 'true');
-    mark.textContent = '✓';
+    mark.textContent = warning ? '!' : '✓';
     const copy = document.createElement('div');
-    copy.setAttribute('role', 'status');
+    copy.setAttribute('role', warning ? 'alert' : 'status');
     const heading = document.createElement('strong');
     const description = document.createElement('p');
     if (detail) copy.append(heading, description);

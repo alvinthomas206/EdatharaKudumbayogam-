@@ -41,7 +41,7 @@
     </div>
     
     <div class="relative z-10 w-full max-w-md px-4">
-        <div class="glass-card rounded-[2rem] shadow-2xl p-8 border border-white/20">
+        <div class="admin-login-card glass-card rounded-[2rem] shadow-2xl p-8 border border-white/20">
             <div class="text-center mb-8">
                 <img src="logo.png" alt="Logo" class="h-16 mx-auto mb-4 drop-shadow-md">
                 <h1 class="text-2xl font-heading font-bold text-gray-900">Admin Portal</h1>
@@ -88,6 +88,7 @@
     </div>
 
     <script type="module">
+        import { showSuccess, showWarning } from './js/success-notice.js';
         import { isAdmin } from './js/membership.js';
         import { auth } from './js/firebase-config.js';
         import { sendPasswordResetEmail, signInWithEmailAndPassword, signOut } from "/vendor/firebase/firebase-auth.js";
@@ -133,6 +134,9 @@
                     : 'Unable to request a reset link. Try again in a few minutes.';
             } finally {
                 busy = resetBtn.disabled = submitBtn.disabled = false;
+                if (resetStatus.textContent === success) showSuccess('Password reset requested', success);
+                else showWarning(resetStatus.textContent);
+                resetStatus.textContent = '';
             }
         });
 
@@ -157,6 +161,7 @@
                     await signOut(auth).catch(() => {});
                     errorText.textContent = 'Your password was accepted. This account has no administrator record in Firebase.';
                     errorContainer.classList.remove('hidden');
+                    showWarning(errorText.textContent);
                     return;
                 }
                 window.location.replace('admin-dashboard.html');
@@ -167,6 +172,7 @@
                         : 'Your password was accepted, but administrator access could not be checked. Try again shortly.'
                     : authMessage(error.code);
                 errorContainer.classList.remove('hidden');
+                showWarning(errorText.textContent);
             } finally {
                 submitBtn.innerHTML = originalText;
                 busy = resetBtn.disabled = submitBtn.disabled = false;

@@ -109,14 +109,14 @@
             </div>
         </div>
 
-        <section class="px-4 pb-8">
-            <div class="max-w-5xl mx-auto rounded-3xl border border-gold/40 bg-cream p-6 md:p-8">
-                <h2 class="font-heading text-2xl font-bold lang-text" data-en="Next family gathering" data-ml="അടുത്ത കുടുംബസംഗമം">Next family gathering</h2>
-                <p id="upcoming-status" role="status" class="mt-3 text-gray-700 lang-text" data-en="The committee will share the date here once confirmed." data-ml="തീയതി ഉറപ്പായാൽ കുടുംബ സമിതി ഇവിടെ പ്രസിദ്ധീകരിക്കും.">The committee will share the date here once confirmed.</p>
+        <section id="upcoming-gatherings" class="px-4 pb-8" aria-labelledby="upcoming-title" hidden>
+            <div class="event-upcoming-card max-w-5xl mx-auto rounded-3xl border p-6 md:p-8">
+                <h2 id="upcoming-title" class="font-heading text-2xl font-bold lang-text" data-en="Upcoming gatherings" data-ml="വരാനിരിക്കുന്ന കുടുംബസംഗമങ്ങൾ">Upcoming gatherings</h2>
+                <p id="upcoming-status" role="status" class="mt-3 text-gray-700" hidden></p>
                 <div id="upcoming-events" class="mt-4 space-y-4"></div>
             </div>
         </section>
-        <section id="events" class="py-16 bg-gray-50 relative">
+        <section id="events" class="event-listing py-16 relative">
             <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="text-center mb-10 fade-in">
                     <h2 class="text-xs font-bold text-maroon tracking-widest uppercase mb-2 lang-text"

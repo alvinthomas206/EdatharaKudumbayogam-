@@ -5,6 +5,7 @@ import {
     collection, doc, getDocFromServer, getDocs, orderBy, query, serverTimestamp, setDoc, Timestamp, where
 } from '/vendor/firebase/firebase-firestore.js';
 
+const section = document.getElementById('upcoming-gatherings');
 const host = document.getElementById('upcoming-events');
 const status = document.getElementById('upcoming-status');
 const language = () => localStorage.getItem('app_lang') === 'en' ? 'en' : 'ml';
@@ -47,8 +48,9 @@ function calendarUrl(event) {
     });
 }
 function render() {
-    status.hidden = !failed && events.length > 0;
-    if (failed) status.textContent = translate('load');
+    section.hidden = !failed && events.length === 0;
+    status.hidden = !failed;
+    status.textContent = failed ? translate('load') : '';
     const dateFormat = new Intl.DateTimeFormat(language() === 'ml' ? 'ml-IN' : 'en-IN', {
         dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Kolkata'
     });

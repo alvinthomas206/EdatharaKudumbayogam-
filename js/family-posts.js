@@ -1,3 +1,4 @@
+import { showSuccess, showWarning } from './success-notice.js';
 import { postLikes } from './profile-posts.js';
 import { auth, db } from './firebase-config.js';
 import { profileThumbnail } from './membership.js?v=20261202-chat';
@@ -142,12 +143,14 @@ postForm.addEventListener('submit', async (event) => {
         postForm.reset();
         replacePreview();
         postStatus.textContent = 'Post published.';
+        showSuccess(postStatus.textContent);
         resetFeed();
         onPublished?.();
     } catch (error) {
         if (isCurrent(viewer)) {
             postStatus.textContent = error.code === 'permission-denied' ? 'Posting is unavailable for this account.'
                 : 'Could not publish the post. Check the photo and try again.';
+            showWarning(postStatus.textContent);
         }
     } finally {
         if (isCurrent(viewer)) publish.disabled = photoInput.disabled = false;
@@ -296,14 +299,22 @@ ownMore.addEventListener('click', () => void loadOwnPosts(false));
 function postCard(id, post, viewer) {
     const card = make('article', '', 'community-post');
     const header = make('header', '', 'community-post-header');
-    const avatar = make('span', post.name.trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join('').toUpperCase(), 'chat-avatar');
+    let name = /^(?:family committee|committee member)$/i.test(post.name) ? 'Family member' : post.name;
+    const initials = () => name.trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join('').toUpperCase();
+    const avatar = make('span', name.trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join('').toUpperCase(), 'chat-avatar');
     avatar.setAttribute('aria-hidden', 'true');
-    const author = button(post.name, () => profileCards?.open(post.uid, post.name, { opener: author }));
+    const author = button(name, () => profileCards?.open(post.uid, name, { opener: author }));
     author.className = 'community-post-author';
     const authorInfo = make('div');
     authorInfo.append(author, make('small', timeLabel(post.createdAt)));
     header.append(avatar, authorInfo);
     const cards = profileCards;
+    void cards?.name(post.uid).then((actual) => {
+        if (!actual || !isCurrent(viewer)) return;
+        name = actual;
+        author.textContent = name;
+        if (!avatar.querySelector('img')) avatar.textContent = initials();
+    });
     void cards?.avatar(post.uid).then((source) => {
         if (!source || !isCurrent(viewer) || !card.isConnected) return;
         const image = make('img');

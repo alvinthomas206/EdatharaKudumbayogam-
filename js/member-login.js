@@ -3,7 +3,7 @@ import { cropProfilePhoto } from './profile-crop.js';
 import { readHomeMapInput } from './home-map.js';
 import { initialProfileSharing, submitMembership } from './membership.js?v=20261202-chat';
 import { translate } from './family-language.js';
-import { queueSignupSuccess, showSignupSuccess } from './success-notice.js';
+import { queueSignupSuccess, showSignupSuccess, showSuccess, showWarning } from './success-notice.js';
 import {
     createUserWithEmailAndPassword, sendPasswordResetEmail, signInWithEmailAndPassword
 } from '/vendor/firebase/firebase-auth.js';
@@ -55,7 +55,7 @@ function render() {
     submit.textContent = translate(busy ? 'working' : joining ? 'request' : 'signIn');
     submit.disabled = busy || cropping;
     byId('reset-password').disabled = busy;
-    byId('auth-error').classList.toggle('hidden', !message);
+    byId('auth-error').classList.toggle('hidden', !message || message === 'resetSent');
     byId('auth-error-text').textContent = message ? translate(message) : '';
 }
 
@@ -151,6 +151,7 @@ form.addEventListener('submit', async (event) => {
             'auth/email-already-in-use': 'existingEmail',
             'auth/weak-password': 'weakPassword'
         })[error.code] || 'authError';
+        showWarning(translate(message));
     } finally {
         busy = false;
         render();
@@ -169,6 +170,7 @@ byId('reset-password').addEventListener('click', async () => {
     } finally {
         busy = false;
         render();
+        (message === 'resetSent' ? showSuccess : showWarning)(translate(message));
     }
 });
 

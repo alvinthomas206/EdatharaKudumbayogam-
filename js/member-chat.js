@@ -1,3 +1,4 @@
+import { showWarning } from './success-notice.js';
 import { setDirectMessages } from './direct-messages.js';
 import { setPostsAccount, showPostsSection } from './family-posts.js';
 import { auth, db } from './firebase-config.js';
@@ -211,7 +212,10 @@ form.addEventListener('submit', async (event) => {
         if (account?.uid === uid && message.value.trim() === text) message.value = '';
     } catch (error) {
         console.error(error);
-        if (account?.uid === uid) status.textContent = 'Message could not be sent. Please try again.';
+        if (account?.uid === uid) {
+            status.textContent = 'Message could not be sent. Please try again.';
+            showWarning(status.textContent);
+        }
     } finally {
         if (account?.uid === uid) {
             pending = false;

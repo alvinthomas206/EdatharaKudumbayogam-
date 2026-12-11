@@ -1,3 +1,4 @@
+import { showWarning } from './success-notice.js';
 import { db } from './firebase-config.js';
 import { safeProfilePhoto } from './profile-photo.js';
 import {
@@ -312,7 +313,10 @@ form.addEventListener('submit', async event => {
             listenThread();
         }
     } catch {
-        if (active === current) threadStatus.textContent = 'Message could not be sent. Please try again.';
+        if (active === current) {
+            threadStatus.textContent = 'Message could not be sent. Please try again.';
+            showWarning(threadStatus.textContent);
+        }
     } finally {
         if (active === current) {
             sending = false;

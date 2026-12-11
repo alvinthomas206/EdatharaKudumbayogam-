@@ -4,8 +4,8 @@
     const themeColor = document.querySelector('meta[name="theme-color"]');
     const lightColor = themeColor?.content;
     const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-    let choice = 'light';
-    try { if (localStorage.getItem(key) === 'dark') choice = 'dark'; } catch { /* This tab can still switch themes. */ }
+    let choice = 'dark';
+    try { if (localStorage.getItem(key) === 'light') choice = 'light'; } catch { /* This tab can still switch themes. */ }
     let toggle;
     function apply() {
         root.dataset.theme = choice;
@@ -19,6 +19,7 @@
             const menu = document.getElementById(directoryMenuToggle.getAttribute('aria-controls'));
             directoryMenuToggle.setAttribute('aria-expanded', String(!menu.classList.toggle('hidden')));
         });
+        if (document.body.hasAttribute('data-hide-theme-control')) return;
         let footer = [...document.querySelectorAll('footer')].at(-1);
         if (!footer) {
             footer = document.createElement('footer');
@@ -53,7 +54,7 @@
     });
     window.addEventListener('storage', event => {
         if (event.key === key || event.key === null) {
-            choice = event.newValue === 'dark' ? 'dark' : 'light';
+            choice = event.key === key && event.newValue === 'light' ? 'light' : 'dark';
             apply();
         }
     });

@@ -1,5 +1,5 @@
 import { db } from './firebase-config.js';
-import { showSuccess } from './success-notice.js';
+import { showSuccess, showWarning } from './success-notice.js';
 import { saveTreePerson, removeTreePerson, refreshTreeAccountLinks } from './tree-account.js?v=20261204-photos';
 import { linkedSpouse } from './tree-relationships.js';
 import { collection, getDocsFromServer } from '/vendor/firebase/firebase-firestore.js';
@@ -232,6 +232,7 @@ form.addEventListener('submit', async (event) => {
         status.textContent = error.code === 'permission-denied'
             ? 'Firestore denied the save. Publish the updated Firestore rules, then try again.'
             : error.message || 'Unable to save the tree member.';
+        showWarning(status.textContent);
     } finally {
         saving = false;
         save.disabled = !loaded;
