@@ -1,0 +1,117 @@
+.circular-tree-page { margin: 0; font: 1rem/1.5 system-ui, sans-serif; color: #182b34; background: #f8f5ed; }
+.circular-tree-page .hidden, .circular-tree-page [hidden] { display: none; }
+.circular-main { width: min(100% - 2rem, 92rem); margin: 2rem auto; }
+.circular-heading, .circular-toolbar, .circular-zoom, .circular-toolbar form {
+    display: flex; align-items: center; flex-wrap: wrap; gap: .65rem;
+}
+.circular-heading, .circular-toolbar { justify-content: space-between; }
+.circular-heading h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 3rem); }
+.circular-heading p { margin: .35rem 0 1rem; }
+.circular-heading a, #tree-guest a { color: #800000; font-weight: 650; }
+[data-theme="dark"] .circular-tree-page :is(.circular-heading, #tree-guest) a { color: var(--night-accent); }
+#tree-status:empty, #circular-feedback:empty { display: none; }
+.circular-toolbar input, .circular-toolbar button {
+    box-sizing: border-box; min-height: 2.75rem; padding: .45rem .75rem;
+    border: 1px solid #94a9aa; border-radius: .6rem; font: inherit;
+}
+.circular-toolbar input { width: min(56vw, 16rem); }
+.circular-toolbar button { background: #114f49; color: #fff; font-weight: 650; cursor: pointer; }
+.circular-toolbar button:hover { background: #14645a; }
+.circular-toolbar :focus-visible, .circular-person:focus-visible { outline: 2px solid #00b69b; outline-offset: 2px; }
+#circular-help, #circular-feedback { font-size: .9rem; }
+.circular-viewport {
+    position: relative; isolation: isolate; overflow: hidden; border: 1px solid #2a555f; border-radius: 1rem;
+    background: radial-gradient(ellipse at 50% 25%, #10353d, #02111b 65%, #000);
+}
+.circular-viewport::before, .circular-viewport::after {
+    content: ""; position: absolute; inset: 5%; z-index: -1; pointer-events: none;
+    background: radial-gradient(circle at 9% 33%, #00ffcc 0 1px, transparent 3px),
+        radial-gradient(circle at 29% 69%, #a855f7 0 1px, transparent 3px),
+        radial-gradient(circle at 67% 25%, #00ffcc 0 1px, transparent 3px),
+        radial-gradient(circle at 86% 79%, #99ffed 0 1px, transparent 3px);
+    animation: circular-fireflies 10s ease-in-out infinite alternate;
+}
+.circular-viewport::after { transform: rotate(180deg); animation-delay: -5s; }
+#circular-chart { display: block; width: 100%; height: clamp(25rem, 68dvh, 58rem); touch-action: none; cursor: grab; }
+#circular-chart:active { cursor: grabbing; }
+.circular-ring, .circular-link { fill: none; vector-effect: non-scaling-stroke; }
+.circular-ring { stroke: #68ead5; stroke-opacity: .28; stroke-dasharray: 3 7; }
+.circular-link { stroke: #00ffcc; stroke-width: 1.3; stroke-opacity: .55; stroke-dasharray: 5 7; animation: circular-flow 1.4s linear infinite; }
+.circular-link.circular-lit { stroke: #fff; stroke-opacity: 1; stroke-width: 2; filter: drop-shadow(0 0 4px #fff); }
+.circular-household { display: flex; align-items: center; justify-content: center; gap: 7px; height: 100%; }
+.circular-person {
+    box-sizing: border-box; display: grid; justify-items: center; gap: 3px; width: 101px; min-height: 55px;
+    padding: 5px 4px; border: 1px solid #2bc7ad; border-radius: 9px; cursor: pointer;
+    background: rgba(10, 20, 30, .95); color: #fff; font: 650 10px/1.25 system-ui, sans-serif;
+    box-shadow: 0 0 8px #00ffcc38, inset 0 0 10px #00ffcc16; transition: transform .18s, box-shadow .18s;
+}
+.circular-name { max-width: 100%; overflow-wrap: anywhere; }
+.circular-avatar {
+    display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+    object-fit: cover; color: #cffff5; background: #1a484b;
+}
+.circular-lit .circular-person { border-color: #d7fff8; }
+.circular-person:is(:hover, :focus-visible) { transform: scale(1.08); box-shadow: 0 0 12px #00ffcc; }
+@keyframes circular-flow { to { stroke-dashoffset: -24; } }
+@keyframes circular-fireflies { from { opacity: .28; translate: 0 -5px; } to { opacity: .85; translate: 11px 8px; } }
+@media (prefers-reduced-motion: reduce) {
+    .circular-link, .circular-viewport::before, .circular-viewport::after { animation: none; }
+    .circular-person { transition: none; }
+}
+
+#circular-content {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    overflow: visible;
+}
+#circular-content .tree-relation { margin-inline: 0; }
+.circular-generation { color: #b1c5d2; font-size: 9px; font-weight: 500; }
+#circular-chart[data-picking] .circular-person { outline: 2px dashed currentColor; outline-offset: 1px; cursor: crosshair; }
+
+[data-theme="light"] .circular-viewport,
+html:not([data-theme]) .circular-viewport {
+    border-color: #e9dfd4;
+    background: radial-gradient(#e3d7c5 1px, transparent 1px) 0 0 / 17px 17px, #faf7eb;
+}
+html:not([data-theme="dark"]) .circular-viewport::before,
+html:not([data-theme="dark"]) .circular-viewport::after { display: none; }
+html:not([data-theme="dark"]) .circular-ring { stroke: #9c7863; stroke-opacity: .42; }
+html:not([data-theme="dark"]) .circular-link { stroke: #9a6553; stroke-opacity: .75; }
+html:not([data-theme="dark"]) .circular-link.circular-lit { stroke: #800000; stroke-opacity: 1; filter: none; }
+html:not([data-theme="dark"]) .circular-person {
+    color: #28201d; background: #fffefa; border-color: #ddc9bb; box-shadow: 0 2px 5px #472b1b1a;
+}
+html:not([data-theme="dark"]) .circular-lit .circular-person { border-color: #800000; }
+html:not([data-theme="dark"]) .circular-person:is(:hover, :focus-visible) { box-shadow: 0 0 0 2px #80000050; }
+html:not([data-theme="dark"]) .circular-avatar { background: #f7e5e4; color: #800000; }
+html:not([data-theme="dark"]) .circular-generation { color: #60544e; }
+html:not([data-theme="dark"]) .circular-toolbar input { border-color: #e1d6cb; }
+html:not([data-theme="dark"]) .circular-toolbar button { background: #800000; border-color: #800000; }
+html:not([data-theme="dark"]) .circular-toolbar button:hover { background: #671818; }
+
+.circular-relationship-link {
+    fill: none;
+    stroke: #a53b11;
+    stroke-width: 3;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+}
+.circular-household { position: relative; }
+.circular-related-couple::before {
+    content: "";
+    position: absolute;
+    width: 9px;
+    height: 3px;
+    background: #a53b11;
+}
+.circular-tree-page .circular-person.circular-related {
+    border-color: #a53b11;
+    box-shadow: 0 0 0 2px #a53b1170;
+}
+[data-theme="dark"] .circular-relationship-link { stroke: #ffd16a; }
+[data-theme="dark"] .circular-related-couple::before { background: #ffd16a; }
+[data-theme="dark"] .circular-tree-page .circular-person.circular-related {
+    border-color: #ffd16a;
+    box-shadow: 0 0 0 2px #ffd16a70, 0 0 10px #ffd16a55;
+}

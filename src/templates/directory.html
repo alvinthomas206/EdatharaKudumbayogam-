@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Family Directory | Edathara Kudumbayogam</title>
     <meta name="description" content="Exclusive members directory of Edathara Kudumbayogam.">
-    
+
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="logo.png">
 
@@ -13,13 +13,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
+
     <!-- Font Awesome for Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    
+
     <!-- Tailwind Configuration -->
     <script>
         tailwind.config = {
@@ -44,10 +44,11 @@
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icons/edathara-192.png">
     <script src="js/pwa.js" defer></script>
+    <script type="module" src="/js/family-language.js"></script>
 </head>
 <body class="text-gray-800 antialiased selection:bg-maroon selection:text-gold">
 
-    <nav id="navbar" class="fixed w-full z-50 transition-all duration-300 bg-white shadow-md border-b border-gray-100">
+    <nav id="navbar" class="directory-navbar fixed w-full z-50 transition-all duration-300 bg-white shadow-md border-b border-gray-100">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-20">
                 <div class="flex-shrink-0 flex items-center">
@@ -68,8 +69,8 @@
                     <a href="members.html" class="directory-nav-dashboard bg-gray-100 text-gray-800 hover:bg-gray-200 px-5 py-2 rounded-full text-sm font-medium transition-all ml-2"><i class="fa-solid fa-arrow-left mr-1" aria-hidden="true"></i> Dashboard</a>
                     <button id="logout-btn-nav" aria-label="Sign out" class="bg-maroon text-white hover:bg-red-800 px-5 py-2 rounded-full text-sm font-medium transition-all shadow-md ml-2"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i></button>
                 </div>
-                <div class="lg:hidden flex items-center">
-                    <button id="mobile-menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu" class="text-gray-800 hover:text-maroon focus:outline-none p-2">
+                <div class="directory-nav-toggle lg:hidden flex items-center">
+                    <button id="mobile-menu-btn" type="button" data-directory-menu-toggle aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu" class="text-gray-800 hover:text-maroon focus:outline-none p-2">
                         <i class="fa-solid fa-bars text-2xl"></i>
                     </button>
                 </div>
@@ -79,7 +80,13 @@
             <div class="px-4 pt-2 pb-6 space-y-1">
                 <a href="members.html" class="mobile-link block px-3 py-3 text-base font-bold text-darkgreen bg-gray-50 rounded-md mb-2"><i class="fa-solid fa-arrow-left mr-2"></i> Back to Dashboard</a>
                 <a href="index.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Home</a>
-                <!-- Rest of mobile links -->
+                <a href="about.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">About</a>
+                <a href="family-tree.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Family Tree</a>
+                <a href="events.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Events</a>
+                <a href="gallery.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Gallery</a>
+                <a href="announcements.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Announcements</a>
+                <a href="donations.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Donations</a>
+                <a href="contact.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Contact</a>
                 <button id="logout-btn-mobile" class="w-full text-left px-3 py-3 text-base font-bold text-maroon hover:bg-red-50 rounded-md border-t border-gray-100 mt-2 pt-4"><i class="fa-solid fa-right-from-bracket mr-2"></i> Logout</button>
             </div>
         </div>
@@ -91,7 +98,7 @@
                 <p class="directory-secure-label"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span data-copy="directorySecure">Secure Members Area</span></p>
                 <h1><span data-copy="directoryFamily">Family</span> <span data-copy="directoryTitleWord">Directory</span></h1>
                 <p class="directory-hero-description" data-copy="directoryHero">Connecting Generations Through Heritage and Relationships</p>
-                <div class="mt-4" data-family-language-slot></div>
+
             </div>
         </header>
         <div class="directory-container">
@@ -159,6 +166,8 @@
                 <p><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> <span data-copy="directorySecureFooter">Secure Directory</span></p>
             </div>
         </div>
+    <div data-family-language-slot></div>
+        <!-- Shared footer preferences -->
     </footer>
     <script type="module" src="js/family-directory.js?v=20261202-profile-back"></script>
 </body>

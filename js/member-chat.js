@@ -76,6 +76,7 @@ function renderMessages(snapshot) {
         const { name, text, uid, createdAt } = row.data({ serverTimestamps: 'estimate' });
         const item = document.createElement('li');
         item.className = 'chat-message';
+        item.classList.toggle('chat-message-own', uid === account?.uid);
         const bubble = document.createElement('div');
         bubble.className = 'chat-bubble';
         const heading = document.createElement('button');
@@ -163,7 +164,8 @@ async function openChat(user) {
             fullAccess: admin || profile?.membershipStatus === 'approved' });
         setPostsAccount(account, profileCards, () => showCommunity('feed'));
         tabs.hidden = false;
-        showCommunity('chat');
+        const requested = new URLSearchParams(location.search).get('section');
+        showCommunity(requested === 'feed' ? 'feed' : 'chat');
     } catch (error) {
         console.error(error);
         if (request !== authRequest) return;

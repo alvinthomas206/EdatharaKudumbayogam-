@@ -1,3 +1,4 @@
+import { profilePosts } from './profile-posts.js';
 import { db } from './firebase-config.js';
 import { directoryEntry, memberRef } from './membership.js?v=20261202-chat';
 import { familyListing, listingRef, signupListing } from './member-sharing.js?v=20261202-directory';
@@ -78,13 +79,20 @@ export function memberProfileView(viewer) {
             return { ...group, people };
         }));
         if (current !== request || (previous && previous !== activeProfileCard())) return;
-        showProfileCard({ ...details, name: details.fullName || person?.name || name,
+        const profileName = details.fullName || person?.name || name;
+        const relations = renderProfileFamily(withPhotos, (relative, trigger) =>
+            void open(relative.accountUid, relative.name, { opener, relativeId: relative.id, returnTo: trigger }));
+        if (viewer.fullAccess && uid) {
+            relations.push(profilePosts(uid, { uid: viewer.uid, name: viewer.admin ? 'Family committee' : viewer.profile?.fullName },
+                { name: profileName, photo: details.photo },
+                (id, label, trigger) => void open(id, label, { opener, returnTo: trigger })));
+        }
+        showProfileCard({ ...details, name: profileName,
             branch: details.branch || person?.branch, generation: details.generation || (person ? `Generation ${person.generation}` : '') }, {
             opener,
             back: Boolean(previous),
             returnTo,
-            relations: renderProfileFamily(withPhotos, (relative, trigger) =>
-                void open(relative.accountUid, relative.name, { opener, relativeId: relative.id, returnTo: trigger }))
+            relations
         });
     }
 

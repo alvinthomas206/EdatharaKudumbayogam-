@@ -11,6 +11,8 @@ const cancel = byId('tree-editor-cancel');
 const status = byId('tree-editor-status');
 const summary = byId('tree-editor-summary');
 const filter = byId('tree-editor-filter');
+const generationFilter = byId('tree-editor-filter-generation');
+const branchFilter = byId('tree-editor-filter-branch');
 const refreshPhotos = byId('tree-editor-refresh-photos');
 const controls = form.elements;
 let people = [];
@@ -65,6 +67,7 @@ function showEditor(person) {
         controls.nameMl.value = person.nameMl || '';
         controls.branch.value = person.branch;
         controls.generation.value = person.generation;
+        controls.siblingOrder.value = person.siblingOrder ?? '';
         controls.email.value = details.get(person.id)?.email || '';
     }
     populateRelationships();
@@ -91,11 +94,30 @@ function linkState(person, detail) {
     })[detail?.linkState] || 'No account email';
 }
 
+function refreshListFilters() {
+    const generations = [...new Set(people.map(person => person.generation))].sort((a, b) => a - b);
+    const branches = [...new Set(people.map(person => person.branch).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    for (const [select, label, options] of [
+        [generationFilter, 'All generations', generations.map(value => new Option('Generation ' + value, String(value)))],
+        [branchFilter, 'All branches', branches.map(value => new Option(value, value))]
+    ]) {
+        const previous = select.value;
+        select.replaceChildren(new Option(label, ''), ...options);
+        select.value = options.some(option => option.value === previous) ? previous : '';
+    }
+}
+
 function renderList() {
     const query = filter.value.trim().toLocaleLowerCase();
-    const matches = people.filter((person) => [person.name, person.nameMl, person.branch, details.get(person.id)?.email]
-        .join(' ').toLocaleLowerCase().includes(query));
-    summary.textContent = matches.length ? matches.length + ' tree members' : query ? 'No matching tree members.' : 'Add a relative to start the tree.';
+    const generation = generationFilter.value;
+    const branch = branchFilter.value;
+    const matches = people.filter(person =>
+        (!generation || String(person.generation) === generation)
+        && (!branch || person.branch === branch)
+        && [person.name, person.nameMl, person.branch, details.get(person.id)?.email]
+            .join(' ').toLocaleLowerCase().includes(query));
+    summary.textContent = matches.length ? matches.length + (matches.length === 1 ? ' tree member' : ' tree members')
+        : query || generation || branch ? 'No matching tree members.' : 'Add a relative to start the tree.';
     byId('tree-editor-list').replaceChildren(...matches.map((person) => {
         const detail = details.get(person.id);
         const row = text('li', '', 'py-3');
@@ -150,6 +172,7 @@ export async function loadTreeEditor() {
         loaded = true;
         save.disabled = refreshPhotos.disabled = saving;
         populateRelationships();
+        refreshListFilters();
         renderList();
     } catch (error) {
         console.error(error);
@@ -161,7 +184,9 @@ export async function loadTreeEditor() {
 
 controls.generation.addEventListener('input', populateRelationships);
 cancel.addEventListener('click', () => { if (!saving) showEditor(); });
-filter.addEventListener('input', () => { if (loaded) renderList(); });
+for (const control of [filter, generationFilter, branchFilter]) {
+    control.addEventListener('input', () => { if (loaded) renderList(); });
+}
 refreshPhotos.addEventListener('click', async () => {
     if (saving || !loaded) return;
     saving = true;
@@ -195,6 +220,7 @@ form.addEventListener('submit', async (event) => {
         await saveTreePerson({
             id: editing, name: controls.name.value, nameMl: controls.nameMl.value,
             branch: controls.branch.value, generation: controls.generation.valueAsNumber,
+            siblingOrder: controls.siblingOrder.value === '' ? null : controls.siblingOrder.valueAsNumber,
             email: controls.email.value, parentId: selectedParentId(), spouseId: controls.spouse.value
         });
         showEditor();

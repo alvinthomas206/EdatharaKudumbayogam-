@@ -1,7 +1,7 @@
 const position = (event) => ({ x: event.clientX, y: event.clientY });
 const threshold = 6;
 
-export function enableTreeGestures(viewport, currentZoom, setZoom) {
+export function enableTreeGestures(viewport, currentZoom, setZoom, minZoom, maxZoom) {
     const pointers = new Map();
     let pinch;
     let dragging = false;
@@ -18,6 +18,20 @@ export function enableTreeGestures(viewport, currentZoom, setZoom) {
         viewport.dataset.panning = '';
         for (const id of pointers.keys()) viewport.setPointerCapture(id);
     }
+
+    let wheelZoom;
+    let lastWheelTime = -Infinity;
+    viewport.addEventListener('wheel', (event) => {
+        if (!event.deltaY || (!event.ctrlKey && Math.abs(event.deltaX) > Math.abs(event.deltaY))) return;
+        event.preventDefault();
+        const now = performance.now();
+        const zoom = currentZoom();
+        if (now - lastWheelTime > 150 || Math.abs(zoom - wheelZoom) > 1) wheelZoom = zoom;
+        const delta = event.deltaY * (event.deltaMode === 1 ? .05 : event.deltaMode === 2 ? 1 : .002);
+        wheelZoom = Math.max(minZoom, Math.min(maxZoom, wheelZoom * 2 ** (-delta * (event.ctrlKey ? 10 : 1))));
+        lastWheelTime = now;
+        setZoom(wheelZoom, position(event));
+    }, { passive: false });
 
     viewport.addEventListener('pointerdown', (event) => {
         if (event.button !== 0 || pointers.size >= 2 ||

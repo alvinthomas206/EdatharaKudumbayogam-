@@ -3,7 +3,7 @@ export const pageTemplateDirectory = 'src/templates';
 export const pageFiles = [
     'index.html', 'about.html', 'admin-dashboard.html', 'admin-login.html',
     'announcements.html', 'archive.html', 'chat.html', 'contact.html', 'directory.html',
-    'donations.html', 'event-details.html', 'events.html', 'family-tree.html', 'gallery.html',
+    'donations.html', 'event-details.html', 'events.html', 'family-tree.html', 'family-tree-circular.html', 'gallery.html',
     'important-dates.html', 'launch.html', 'login.html', 'members.html', 'offline.html', 'privacy.html'
 ] as const;
 

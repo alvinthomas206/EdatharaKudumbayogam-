@@ -1,0 +1,26 @@
+<section class="tree-relation" aria-labelledby="tree-relation-title">
+                        <h2 id="tree-relation-title" data-copy="relationTitle">Find a relationship</h2>
+                        <p id="tree-relation-instruction">Enter two names or choose people from the tree.</p>
+                        <form id="tree-relation-form">
+                            <div class="tree-relation-field">
+                                <label for="tree-relation-first" data-copy="relationFirst">First person</label>
+                                <input id="tree-relation-first" list="tree-relation-choices" autocomplete="off" maxlength="300">
+                                <button type="button" data-relation-pick="first" aria-pressed="false" data-copy="relationPick">Pick from tree</button>
+                            </div>
+                            <div class="tree-relation-field">
+                                <label for="tree-relation-second" data-copy="relationSecond">Second person</label>
+                                <input id="tree-relation-second" list="tree-relation-choices" autocomplete="off" maxlength="300">
+                                <button type="button" data-relation-pick="second" aria-pressed="false" data-copy="relationPick">Pick from tree</button>
+                            </div>
+                            <datalist id="tree-relation-choices"></datalist>
+                            <div class="tree-relation-actions">
+                                <button type="submit" data-copy="relationCompare">Find relationship</button>
+                                <button id="tree-relation-swap" type="button" data-copy="relationSwap">Swap people</button>
+                            </div>
+                        </form>
+                        <div class="tree-relation-answer">
+                            <p id="tree-relation-result" role="status" tabindex="-1"></p>
+                            <p id="tree-relation-explanation"></p>
+                            <p id="tree-relation-path"></p>
+                        </div>
+                    </section>

@@ -111,6 +111,8 @@ const copy: Record<string, [string, string]> = {
     treeZoomOut: ['Zoom out', 'ചെറുതാക്കുക'],
     treeZoomReset: ['Reset', 'പുനഃക്രമീകരിക്കുക'],
     treeFindMe: ['Find me', 'എന്നെ കണ്ടെത്തുക'],
+    treeShowSibling: ['Show', 'കാണിക്കുക'],
+    treeHideSibling: ['Hide', 'മറയ്ക്കുക'],
     treeZoomFit: ['Fit tree', 'വൃക്ഷം ഒതുക്കുക'],
     loading: ['Loading…', 'ലോഡ് ചെയ്യുന്നു…'],
     approvedOnly: ['This page opens after the family committee approves your membership.', 'കുടുംബ സമിതി അംഗത്വം അംഗീകരിച്ച ശേഷം ഈ പേജ് ലഭ്യമാകും.'],
@@ -206,7 +208,7 @@ export function refreshFamilyLanguage() {
 
 document.addEventListener('familynavchange', refresh);
 
-const switchHost = document.querySelector('#home-language-slot, [data-family-language-slot]');
+const switchHost = document.querySelector('footer [data-family-language-slot]');
 if (switchHost && !document.getElementById('family-language')) {
     const button = document.createElement('button');
     button.id = 'family-language';

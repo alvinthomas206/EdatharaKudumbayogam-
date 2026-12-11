@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login | Edathara Kudumbayogam</title>
     <meta name="description" content="Login to access the members area of Edathara Kudumbayogam.">
-    
+
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="logo.png">
 
@@ -13,13 +13,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
+
     <!-- Font Awesome for Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    
+
     <!-- Tailwind Configuration -->
     <script>
         tailwind.config = {
@@ -50,6 +50,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icons/edathara-192.png">
     <script src="js/pwa.js" defer></script>
+    <script type="module" src="/js/family-language.js"></script>
 </head>
 <body class="text-gray-800 antialiased selection:bg-maroon selection:text-gold">
 
@@ -107,7 +108,7 @@
                 </div>
                 <h1 class="text-3xl font-heading font-bold text-gray-900">Edathara Family</h1>
                 <p class="text-gray-600 mt-2" id="auth-subtitle">Sign in to access the exclusive members area</p>
-                <div class="mt-4" data-family-language-slot></div>
+
             </div>
 
             <div class="glass-card rounded-2xl p-8 relative overflow-hidden shadow-2xl border-white/50">
@@ -125,7 +126,7 @@
 
                 <!-- Form -->
                 <form id="auth-form" class="space-y-5">
-                    
+
                     <div id="signup-fields" class="hidden space-y-4">
                         <div class="grid justify-items-center gap-2">
                             <div class="grid h-24 w-24 place-items-center overflow-hidden rounded-full border-2 border-dashed border-gray-300 bg-gray-50">
@@ -234,7 +235,7 @@
                     </button>
                 </form>
             </div>
-            
+
             <div class="text-center mt-6">
                 <a href="index.html" class="text-sm text-gray-500 hover:text-maroon transition-colors flex items-center justify-center gap-2">
                     <i class="fa-solid fa-arrow-left"></i> Back to Home
@@ -247,11 +248,13 @@
         <div class="max-w-7xl mx-auto px-4 text-center text-sm text-gray-500">
             <p>&copy; 2026 Edathara Kudumbayogam. All rights reserved.</p>
         </div>
+    <div data-family-language-slot></div>
+        <!-- Shared footer preferences -->
     </footer>
 
     <!-- Shared Firebase config and Auth State listener -->
     <script type="module" src="js/auth-state.js"></script>
-    
+
     <script type="module" src="js/member-login.js?v=signup-feedback"></script>
 </body>
 </html>

@@ -12,7 +12,7 @@ import { pageFiles, pageTemplateDirectory, routeNames } from '../src/legacy/rout
 
 const project = process.cwd();
 const baselineRoot = resolve(project, process.env.EDATHARA_HTML_SITE || '../html-site');
-const hasBaseline = existsSync(join(baselineRoot, 'index.html'));
+assert.ok(existsSync(join(baselineRoot, 'index.html')), 'Set EDATHARA_HTML_SITE to the original HTML site folder.');
 const screenshots = join(project, 'scratch', 'next-parity');
 const mime: Record<string, string> = {
     '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -89,12 +89,13 @@ try {
         const result = await (await fetch(`${upgraded}/${file}`)).text();
         assert.match(result, /href="\/site-motion\.css"/, file);
         assert.equal(result.replace('    <link rel="stylesheet" href="/site-motion.css">\n', '')
+            .replace('    <script src="/js/site-theme.js"></script>\n', '')
             .replace(/    <link rel="stylesheet" href="\/styles\/[^\"]+">\n/, ''), source
             .replace(/<script src="https:\/\/cdn\.tailwindcss\.com"><\/script>\r?\n?/, '')
             .replace(/<script>\s*tailwind\.config\s*=\s*[\s\S]*?<\/script>\r?\n?/, ''), file);
     }
 
-    const parityWidths = !hasBaseline || process.env.EDATHARA_RELATIONSHIP_ONLY === '1' ? [] : [360, 1280];
+    const parityWidths = process.env.EDATHARA_RELATIONSHIP_ONLY === '1' ? [] : [360, 1280];
     for (const width of parityWidths) {
         const paths = [original, upgraded];
         const views = [];
@@ -182,6 +183,7 @@ try {
     }
 
     const relationshipContext = await browser.newContext({ viewport: { width: 360, height: 850 }, serviceWorkers: 'block' });
+    if (process.env.EDATHARA_TEST_DARK === '1') await relationshipContext.addInitScript(() => localStorage.setItem('edathara-theme', 'dark'));
     try {
         await relationshipContext.route(/https:\/\/(?:identitytoolkit|firestore|securetoken|firebaseinstallations)\.googleapis\.com\//, (route) => route.abort());
         const page = await relationshipContext.newPage();
@@ -193,9 +195,9 @@ try {
             setTreeRecords([
                 { id: 'sample-grandparent', name: 'Example Grandparent', branch: 'Edathara', generation: 1 },
                 { id: 'sample-father', name: 'Example Father', branch: 'Edathara', generation: 2,
-                    parentIds: ['sample-grandparent'], kinshipTerms: 'masculine' },
+                    parentIds: ['sample-grandparent'], siblingOrder: 2, kinshipTerms: 'masculine' },
                 { id: 'sample-aunt', name: 'Sible', branch: 'Edathara', generation: 2,
-                    parentIds: ['sample-grandparent'], kinshipTerms: 'feminine' },
+                    parentIds: ['sample-grandparent'], siblingOrder: 1, kinshipTerms: 'feminine' },
                 { id: 'sample-member', name: 'Alvin', branch: 'Edathara', generation: 3,
                     parentIds: ['sample-father'], kinshipTerms: 'masculine', isSelf: true,
                     homeMapUrl: 'https://maps.app.goo.gl/Example123' },
@@ -214,6 +216,27 @@ try {
 
         const viewport = page.getByRole('region', { name: 'Scrollable family tree' });
         const zoomLabel = page.locator('#tree-zoom-level');
+        assert.equal(await page.locator('#sample-card-sample-aunt').evaluate(aunt =>
+            aunt.getBoundingClientRect().left < document.getElementById('sample-card-sample-father')!.getBoundingClientRect().left), true);
+        await page.locator('#sample-card-sample-father .tree-person').click();
+        await page.getByRole('dialog').waitFor();
+        await page.keyboard.press('Escape');
+        const hideSiblings = page.getByRole('button', { name: 'Hide Sible', exact: true }).first();
+        await hideSiblings.click();
+        await page.getByRole('button', { name: 'Show Sible', exact: true }).waitFor();
+        assert.equal(await page.locator('#sample-card-sample-aunt').count(), 0);
+        const branchCentered = await page.locator('#sample-card-sample-father').evaluate(card => {
+            const parent = document.getElementById('sample-card-sample-grandparent');
+            if (!parent) return false;
+            const center = (element: Element) => {
+                const bounds = element.getBoundingClientRect();
+                return bounds.left + bounds.width / 2;
+            };
+            return Math.abs(center(card) - center(parent)) <= 1;
+        });
+        assert.equal(branchCentered, true, 'The remaining sibling is centered under the parent');
+        await page.getByRole('button', { name: 'Show Sible', exact: true }).click();
+        await page.locator('#sample-card-sample-aunt').waitFor();
         const card = page.locator('#sample-card-sample-member');
         assert.equal(await card.locator('.self-badge').innerText(), 'You');
         assert.equal(await page.locator('#sample-card-same-name .self-badge').count(), 0);
@@ -243,7 +266,7 @@ try {
         await page.mouse.move(box.x + 85, box.y + 100, { steps: 6 });
         await page.mouse.up();
         assert.ok(await viewport.evaluate(element => element.scrollLeft > 30), 'Dragging must pan the tree');
-        assert.equal(await page.locator('.member-card-dialog').count(), 0, 'Dragging must not open a profile');
+        assert.equal(await page.locator('.member-card-dialog[open]').count(), 0, 'Dragging must not open a profile');
 
         const touch = await relationshipContext.newCDPSession(page);
         const y = Math.round(box.y + 100);
@@ -316,6 +339,7 @@ try {
     }
 
     const datesContext = await browser.newContext({ viewport: { width: 360, height: 850 }, serviceWorkers: 'block' });
+    if (process.env.EDATHARA_TEST_DARK === '1') await datesContext.addInitScript(() => localStorage.setItem('edathara-theme', 'dark'));
     try {
         const page = await datesContext.newPage();
         await datesContext.route('https://**/*', (route) => route.abort());
@@ -436,6 +460,7 @@ try {
     }
 
     const communityContext = await browser.newContext({ viewport: { width: 360, height: 850 }, serviceWorkers: 'block' });
+    if (process.env.EDATHARA_TEST_DARK === '1') await communityContext.addInitScript(() => localStorage.setItem('edathara-theme', 'dark'));
     try {
         await communityContext.route('https://**/*', (route) => route.abort());
         const page = await communityContext.newPage();
@@ -478,7 +503,7 @@ try {
                 const stored = (reference) => [...entries].filter(([id]) =>
                     id.startsWith(key(reference) + '/') && id.split('/').length === reference.length + 1);
                 const snapshot = (reference) => {
-                    const docs = stored(reference).reverse().map(([id, data]) => ({ id: id.split('/').at(-1), data: () => data }));
+                    const docs = stored(reference).reverse().map(([id, data]) => ({ id: id.split('/').at(-1), ref: id.split('/'), data: () => data }));
                     return { docs, size: docs.length, empty: !docs.length, metadata: { fromCache: false } };
                 };
                 export const collection = (input, ...segments) => path(input, segments);
@@ -496,8 +521,11 @@ try {
                     return () => listeners.delete(update);
                 };
                 export const getDocsFromServer = async (reference) => snapshot(reference);
-                export const getDocFromServer = async (reference) => ({ exists: () => entries.has(key(reference)) });
+                export const getDocFromServer = async (reference) => ({ exists: () => entries.has(key(reference)),
+                    data: () => reference.includes('memberFamilyListing') ? { fullName: 'Example member' } : entries.get(key(reference)) });
                 export const setDoc = async (reference, data) => { entries.set(key(reference), data); listeners.forEach(update => update()); };
+                export const where = () => null;
+                export const updateDoc = async (reference, changes) => setDoc(reference, { ...entries.get(key(reference)), ...changes });
                 export const deleteDoc = async (reference) => { entries.delete(key(reference)); listeners.forEach(update => update()); };
                 export const addDoc = async (reference, data) => setDoc([...reference, String(entries.size + 1)], data);
             `
@@ -516,7 +544,11 @@ try {
         await card.waitFor();
         await card.getByRole('img', { name: 'Family gathering photo' }).waitFor();
         await card.getByRole('button', { name: 'Like', exact: true }).click();
-        await card.getByText('1 like', { exact: true }).waitFor();
+        await card.getByRole('button', { name: '1 like', exact: true }).click();
+        const likesDialog = page.getByRole('dialog', { name: 'People who liked this post' });
+        await likesDialog.getByText('Example member', { exact: true }).waitFor();
+        await likesDialog.getByText('@example.member', { exact: true }).waitFor();
+        await likesDialog.getByRole('button', { name: 'Close', exact: true }).click();
         await card.getByRole('button', { name: 'Liked', exact: true }).click();
         await card.getByText('0 likes', { exact: true }).waitFor();
         await card.getByRole('button', { name: 'Comments', exact: true }).click();
@@ -526,6 +558,30 @@ try {
         await dialog.getByText('A lovely family memory!', { exact: true }).waitFor();
         await dialog.getByRole('button', { name: 'Close' }).click();
         await page.screenshot({ path: join(screenshots, 'family-posts-mobile.png'), fullPage: true, animations: 'disabled' });
+        await page.evaluate(async () => {
+            const module = '/js/profile-posts.js';
+            const { profilePosts } = await import(module);
+            const config = '/js/firebase-config.js';
+            const { auth } = await import(config);
+            const name = 'Example member';
+            document.querySelector('#community-feed .community-feed')?.append(profilePosts(auth.currentUser.uid, { uid: auth.currentUser.uid, name }, { name }, () => {}));
+        });
+        await page.getByRole('button', { name: 'Open post: Family gathering photo' }).click();
+        const detail = page.getByRole('dialog', { name: 'Family post', exact: true });
+        await detail.getByRole('img', { name: 'Family gathering photo' }).waitFor();
+        await detail.getByText('A lovely family memory!', { exact: true }).waitFor();
+        await detail.getByRole('button', { name: 'Close', exact: true }).click();
+        await tabs.getByRole('button', { name: 'Create post' }).click();
+        const own = page.getByRole('region', { name: 'My posts' });
+        await own.getByRole('button', { name: 'Edit caption' }).click();
+        await own.getByRole('textbox', { name: 'Post caption' }).fill('Updated family caption');
+        await own.getByRole('button', { name: 'Save caption' }).click();
+        await own.getByText('Updated family caption', { exact: true }).waitFor();
+        page.once('dialog', prompt => void prompt.accept());
+        await own.getByRole('button', { name: 'Delete post' }).click();
+        await own.getByText('Post deleted.', { exact: true }).waitFor();
+        await tabs.getByRole('button', { name: 'Family posts' }).click();
+        await page.getByText('No family posts yet.', { exact: true }).waitFor();
         await tabs.getByRole('button', { name: 'General chat' }).click();
         await page.getByRole('heading', { name: 'General family chat' }).waitFor();
         await page.getByLabel('Message', { exact: true }).fill('Still chatting');

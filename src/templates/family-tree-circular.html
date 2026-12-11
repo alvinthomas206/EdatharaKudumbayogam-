@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#02111b">
+    <title>Circular Family Tree | Edathara Kudumbayogam</title>
+    <link rel="icon" href="/logo.png">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/family-tree-demo.css">
+    <link rel="stylesheet" href="/family-tree-circular.css">
+    <link rel="stylesheet" href="/member-profile-card.css">
+    <script src="/js/pwa.js" defer></script>
+</head>
+<body class="circular-tree-page">
+    <!-- Shared member navigation -->
+    <main class="circular-main">
+        <header class="circular-heading">
+            <div>
+                <h1>Circular Family Tree</h1>
+                <p>Explore the family from the founding generation outward.</p>
+            </div>
+            <a href="/family-tree.html">Back to Family Tree</a>
+        </header>
+        <p id="tree-status" role="status">Loading…</p>
+        <div id="tree-guest" class="hidden"><a href="/login.html?next=circular">Sign in to view the tree</a></div>
+        <section id="circular-content" class="tree-demo" hidden aria-label="Circular tree explorer">
+            <div class="circular-toolbar">
+                <form id="circular-search" role="search">
+                    <input aria-label="Find a person" type="search" list="circular-names" placeholder="Find a person" maxlength="100" required>
+                    <datalist id="circular-names"></datalist>
+                    <button type="submit">Find</button>
+                </form>
+                <div class="circular-zoom" role="group" aria-label="Zoom controls">
+                    <button type="button" id="circular-out" aria-label="Zoom out">−</button>
+                    <button type="button" id="circular-fit">Fit tree</button>
+                    <button type="button" id="circular-in" aria-label="Zoom in">+</button>
+                </div>
+            </div>
+            <!-- Shared tree relationship finder -->
+            <p id="circular-help">Drag to move, scroll or pinch to zoom, and select a person to open their profile.</p>
+            <p id="circular-feedback" role="status"></p>
+            <div class="circular-viewport">
+                <svg id="circular-chart" aria-label="Family relationships arranged in generation rings" aria-describedby="circular-help"></svg>
+            </div>
+        </section>
+    </main>
+    <script type="module" src="/js/family-tree.js"></script>
+</body>
+</html>

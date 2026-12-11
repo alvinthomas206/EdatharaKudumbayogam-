@@ -48,6 +48,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icons/edathara-192.png">
     <script src="js/pwa.js" defer></script>
+    <script type="module" src="/js/family-language.js"></script>
 </head>
 <body class="text-gray-800 antialiased selection:bg-maroon selection:text-gold">
 
@@ -101,7 +102,7 @@
                         <h1 id="sample-title" data-copy="tree">Family Tree</h1>
                         <p data-copy="sampleTreeIntro">Select a person to see how they’re connected. Use the branch buttons to explore one line at a time.</p>
                     </div>
-                    <div data-family-language-slot></div>
+                    <div class="tree-view-switch"><a href="family-tree-circular.html">Circular tree</a></div>
                 </header>
                 <div id="tree-content" hidden>
                     <div class="tree-toolbar">
@@ -116,32 +117,7 @@
                         <button id="sample-collapse" type="button" data-copy="sampleCollapse">Collapse all</button>
                     </div>
                     <p id="sample-message" class="tree-search-message" role="status"></p>
-                    <section class="tree-relation" aria-labelledby="tree-relation-title">
-                        <h2 id="tree-relation-title" data-copy="relationTitle">Find a relationship</h2>
-                        <p id="tree-relation-instruction">Enter two names or choose people from the tree.</p>
-                        <form id="tree-relation-form">
-                            <div class="tree-relation-field">
-                                <label for="tree-relation-first" data-copy="relationFirst">First person</label>
-                                <input id="tree-relation-first" list="tree-relation-choices" autocomplete="off" maxlength="300">
-                                <button type="button" data-relation-pick="first" aria-pressed="false" data-copy="relationPick">Pick from tree</button>
-                            </div>
-                            <div class="tree-relation-field">
-                                <label for="tree-relation-second" data-copy="relationSecond">Second person</label>
-                                <input id="tree-relation-second" list="tree-relation-choices" autocomplete="off" maxlength="300">
-                                <button type="button" data-relation-pick="second" aria-pressed="false" data-copy="relationPick">Pick from tree</button>
-                            </div>
-                            <datalist id="tree-relation-choices"></datalist>
-                            <div class="tree-relation-actions">
-                                <button type="submit" data-copy="relationCompare">Find relationship</button>
-                                <button id="tree-relation-swap" type="button" data-copy="relationSwap">Swap people</button>
-                            </div>
-                        </form>
-                        <div class="tree-relation-answer">
-                            <p id="tree-relation-result" role="status" tabindex="-1"></p>
-                            <p id="tree-relation-explanation"></p>
-                            <p id="tree-relation-path"></p>
-                        </div>
-                    </section>
+                    <!-- Shared tree relationship finder -->
                     <div class="tree-workspace">
                         <div class="tree-chart-column">
                             <div class="tree-chart-actions">
@@ -219,9 +195,10 @@
             </div>
             <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-gray-500">
                 <p>&copy; 2026 Edathara Kudumbayogam. All rights reserved.</p>
-                <p class="mt-2 md:mt-0">Designed with <i class="fa-solid fa-heart text-maroon mx-1" aria-hidden="true"></i><span class="sr-only">love</span> for the Family by <a class="font-semibold text-gold underline underline-offset-2 hover:text-white" href="https://alvinthomas206.vercel.app/">alvinthomas206</a></p>
             </div>
         </div>
+    <div data-family-language-slot></div>
+        <!-- Shared footer preferences -->
     </footer>
     <script type="module" src="js/auth-state.js"></script>
     <script>

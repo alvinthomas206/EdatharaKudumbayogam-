@@ -1,7 +1,7 @@
 import { translate } from './family-language.js';
 import { findKinship } from './tree-kinship.js';
 
-export function treeRelationshipFinder(onPickChange) {
+export function treeRelationshipFinder(onPickChange, onPathChange) {
     const form = document.getElementById('tree-relation-form');
     const fields = [...form.querySelectorAll('input')];
     const pick = [...form.querySelectorAll('[data-relation-pick]')];
@@ -17,6 +17,13 @@ export function treeRelationshipFinder(onPickChange) {
     let roster = '';
     let picking = -1;
     let pair = null;
+    let highlightedPath = [];
+
+    function showPath(nextPath) {
+        if (nextPath.length === highlightedPath.length && nextPath.every((id, i) => id === highlightedPath[i])) return;
+        highlightedPath = nextPath;
+        onPathChange(nextPath);
+    }
 
     function updateHint() {
         instruction.textContent = translate(picking === 0 ? 'relationChooseFirst'
@@ -34,6 +41,7 @@ export function treeRelationshipFinder(onPickChange) {
     function clearResult() {
         pair = null;
         output.textContent = explanation.textContent = path.textContent = '';
+        showPath([]);
     }
 
     function resolve(input) {
@@ -60,6 +68,7 @@ export function treeRelationshipFinder(onPickChange) {
         explanation.textContent = connection?.detail || '';
         path.textContent = connection ? translate('relationPath') + ' ' +
             connection.path.map((id) => people.get(id).name).join(' → ') : '';
+        showPath(connection?.path ?? []);
     }
 
     function compare() {

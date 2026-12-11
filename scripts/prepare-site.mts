@@ -14,8 +14,8 @@ const project = fileURLToPath(new URL('../', import.meta.url));
 const publicDir = join(project, 'public');
 const assetFolders = ['js', 'icons'] as const;
 const staticFiles = [
-    'logo.png', 'edathara-logo.png', 'manifest.json', 'service-worker.js',
-    'family-archive.css', 'family-chat.css', 'family-dates.css', 'family-directory.css', 'family-tree-demo.css', 'member-profile-card.css', 'site-motion.css'
+    'logo.png', 'edathara-logo.png', 'Photos/munnar-sunrise.webp', 'manifest.json', 'service-worker.js',
+    'family-tree-circular.css', 'family-archive.css', 'family-chat.css', 'family-dates.css', 'family-directory.css', 'family-tree-demo.css', 'member-profile-card.css', 'site-motion.css'
 ];
 const cdnScript = /<script src="https:\/\/cdn\.tailwindcss\.com"><\/script>\r?\n?/;
 const configScript = /<script>\s*tailwind\.config\s*=\s*([\s\S]*?)\s*<\/script>\r?\n?/;
@@ -32,9 +32,16 @@ const pages: Record<string, string> = {};
 const photos = new Set<string>();
 await mkdir(join(publicDir, 'styles'), { recursive: true });
 
+const memberNavigation = await readFile(join(project, pageTemplateDirectory, 'member-navigation.html'), 'utf8');
+
+const relationshipPanel = await readFile(join(project, pageTemplateDirectory, 'tree-relationship-panel.html'), 'utf8');
+
 for (const file of pageFiles) {
     const source = (await readFile(join(project, pageTemplateDirectory, file), 'utf8'))
-        .replace('</head>', '    <link rel="stylesheet" href="/site-motion.css">\n</head>');
+        .replace('<!-- Shared member navigation -->', () => memberNavigation.trim())
+        .replace("<!-- Shared footer preferences -->", '<p class="site-design-credit">Designed with love for the Family by <a href="https://alvinthomas206.vercel.app/">alvinthomas206</a></p>')
+        .replace('<!-- Shared tree relationship finder -->', () => relationshipPanel.trim())
+        .replace('</head>', '    <link rel="stylesheet" href="/site-motion.css">\n    <script src="/js/site-theme.js"></script>\n</head>');
     for (const [photo] of source.matchAll(/Photos\/[A-Za-z0-9_.-]+\.(?:jpe?g|png|webp)(?=['"])/gi)) photos.add(photo);
     if (!cdnScript.test(source)) {
         pages[file] = source;
@@ -93,6 +100,25 @@ await build({
     outdir: join(publicDir, 'vendor', 'firebase'),
     bundle: true,
     splitting: true,
+    format: 'esm',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    legalComments: 'linked'
+});
+await build({
+    absWorkingDir: project,
+    stdin: {
+        contents: [
+            'export { hierarchy, tree } from "d3-hierarchy";',
+            'export { linkRadial } from "d3-shape";',
+            'export { select } from "d3-selection";',
+            'export { zoom, zoomIdentity } from "d3-zoom";'
+        ].join('\n'),
+        resolveDir: project
+    },
+    outfile: join(publicDir, 'vendor', 'd3-tree.js'),
+    bundle: true,
     format: 'esm',
     platform: 'browser',
     target: 'es2022',

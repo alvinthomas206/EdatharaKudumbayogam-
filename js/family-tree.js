@@ -1,10 +1,15 @@
+import { memberProfileView } from './member-profile-view.js?v=20261202-profile-back';
+import { profilePosts } from './profile-posts.js';
 import { auth, db } from './firebase-config.js';
 import { directoryEntry, indexMembersByEmail, isAdmin, memberProfile, memberRef, normalizeMemberEmail } from './membership.js?v=20261202-directory';
 import { translate } from './family-language.js';
 import { familyListing, listingRef } from './member-sharing.js?v=20261202-directory';
-import { setTreeRecords } from './family-tree-chart.js?v=tree-feedback';
 import { onAuthStateChanged } from '/vendor/firebase/firebase-auth.js';
 import { addDoc, collection, onSnapshot, serverTimestamp } from '/vendor/firebase/firebase-firestore.js';
+
+const { setTreeRecords } = await (document.getElementById('circular-chart')
+    ? import('./family-tree-circular.js')
+    : import('./family-tree-chart.js?v=tree-feedback'));
 
 const status = document.getElementById('tree-status');
 const guest = document.getElementById('tree-guest');
@@ -16,7 +21,7 @@ let requestSequence = 0;
 
 function renderMessages() {
     status.textContent = statusKey ? translate(statusKey) : '';
-    feedback.textContent = feedbackKey ? translate(feedbackKey) : '';
+    if (feedback) feedback.textContent = feedbackKey ? translate(feedbackKey) : '';
 }
 
 document.addEventListener('familylanguagechange', renderMessages);
@@ -30,6 +35,10 @@ function watchTree(user, profile, admin, approved) {
     let rawMembers = [];
     let byEmail = new Map();
     let links = new Map();
+    const viewer = { uid: user.uid, name: admin ? 'Family committee' : profile?.fullName };
+    const cards = memberProfileView({ uid: user.uid, profile, admin, fullAccess: true });
+    const postsFor = person => person.accountUid ? profilePosts(person.accountUid, viewer, person,
+        (uid, name, returnTo) => void cards.open(uid, name, { returnTo })) : null;
     let drawn = false;
     let active = true;
 
@@ -48,10 +57,10 @@ function watchTree(user, profile, admin, approved) {
             const { photo, hometown, country, occupation, about, phone, email, dob, maritalStatus, bloodGroup, address, homeMapUrl } = details || {};
             return { ...person, photo, hometown, country, occupation, about, phone, email, dob, maritalStatus, bloodGroup, address, homeMapUrl,
                 isSelf: person.accountUid === user.uid };
-        }), { preserve: drawn });
+        }), { preserve: drawn, postsFor });
         drawn = true;
         statusKey = records.length ? '' : 'treeEmpty';
-        form.classList.toggle('hidden', !approved);
+        form?.classList.toggle('hidden', !approved);
         renderMessages();
     }
 
@@ -125,7 +134,7 @@ onAuthStateChanged(auth, async (user) => {
     closeTree?.();
     closeTree = undefined;
     guest.classList.add('hidden');
-    form.classList.add('hidden');
+    form?.classList.add('hidden');
     setTreeRecords([]);
     statusKey = 'loading';
     renderMessages();
@@ -151,7 +160,7 @@ onAuthStateChanged(auth, async (user) => {
     }
 });
 
-form.addEventListener('submit', async (event) => {
+form?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const button = form.querySelector('button');
     const message = document.getElementById('correction-message').value.trim();

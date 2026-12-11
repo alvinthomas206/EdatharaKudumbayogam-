@@ -8,38 +8,45 @@
     <link rel="icon" type="image/png" href="logo.png">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icons/edathara-192.png">
-    <link rel="stylesheet" href="family-chat.css?v=20261203-community">
+    <link rel="stylesheet" href="family-chat.css?v=community-redesign">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Poppins:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="member-profile-card.css?v=20261202-profile-back">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="js/pwa.js" defer></script>
 </head>
 <body>
-    <header class="chat-nav">
-        <div class="chat-nav-inner">
-            <a class="chat-brand" href="index.html"><img src="logo.png" height="36" alt=""> Edathara</a>
-            <a class="chat-back" href="members.html">← Members Area</a>
-        </div>
-    </header>
+    <!-- Shared member navigation -->
     <main class="chat-shell">
         <header class="chat-title">
             <h1 id="community-title">General family chat</h1>
         </header>
         <nav id="community-tabs" class="community-tabs" aria-label="Family community sections" hidden>
-            <button type="button" data-community-section="create" aria-controls="community-create" aria-pressed="false">Create post</button>
-            <button type="button" data-community-section="feed" aria-controls="community-feed" aria-pressed="false">Family posts</button>
-            <button type="button" data-community-section="chat" aria-controls="community-chat" aria-pressed="true">General chat</button>
+            <button type="button" data-community-section="create" aria-controls="community-create" aria-pressed="false"><i class="fa-solid fa-square-plus" aria-hidden="true"></i>Create post</button>
+            <button type="button" data-community-section="feed" aria-controls="community-feed" aria-pressed="false"><i class="fa-solid fa-images" aria-hidden="true"></i>Family posts</button>
+            <button type="button" data-community-section="chat" aria-controls="community-chat" aria-pressed="true"><i class="fa-solid fa-comments" aria-hidden="true"></i>General chat</button>
         </nav>
         <section id="community-create" class="community-panel" aria-labelledby="community-title" hidden>
             <form id="family-post-form" class="community-post-form">
-                <label for="family-post-photo">Photo</label>
-                <input id="family-post-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required>
-                <img id="family-post-preview" class="community-preview" alt="Selected photo preview" hidden>
+                <div class="community-upload">
+                    <label for="family-post-photo">Photo</label>
+                    <input id="family-post-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="family-post-photo-help" required>
+                    <small id="family-post-photo-help">JPG, PNG or WebP, up to 10 MB</small>
+                    <img id="family-post-preview" class="community-preview" alt="Selected photo preview" hidden>
+                </div>
                 <label for="family-post-caption">Caption (optional)</label>
                 <textarea id="family-post-caption" name="caption" rows="3" maxlength="800" placeholder="What would you like to share?"></textarea>
                 <button type="submit" class="community-primary">Publish post</button>
                 <p id="family-post-status" role="status"></p>
             </form>
+            <section id="family-own-posts" class="community-feed" aria-labelledby="family-own-title" hidden>
+                <header class="community-own-heading">
+                    <h2 id="family-own-title">My posts</h2>
+                    <button id="family-own-refresh" type="button">Refresh my posts</button>
+                </header>
+                <p id="family-own-status" class="community-post-feedback" role="status"></p>
+                <div id="family-own-list"></div>
+                <button id="family-own-more" type="button" hidden>Load more of my posts</button>
+            </section>
         </section>
         <section id="community-feed" class="community-panel" aria-labelledby="community-title" hidden>
             <div class="community-feed">
@@ -78,6 +85,6 @@
             <p id="post-comment-status" role="status"></p>
         </form>
     </dialog>
-    <script type="module" src="js/member-chat.js?v=20261203-community"></script>
+    <script type="module" src="js/member-chat.js?v=community-redesign"></script>
 </body>
 </html>

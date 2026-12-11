@@ -157,6 +157,15 @@ try {
     const comments = collection(approved, 'familyPosts', 'photo', 'comments');
     assert.equal((await getDocsFromServer(query(comments, limit(30)))).docs[0].data().text, 'A lovely memory');
     await denied(getDocsFromServer(query(collection(pending, 'familyPosts', 'photo', 'comments'), limit(30))));
+    const ownedPost = doc(approved, 'familyPosts', 'photo');
+    const otherPost = doc(wisher, ownedPost.path);
+    await denied(updateDoc(otherPost, { caption: 'Someone else’s edit' }));
+    await denied(deleteDoc(otherPost));
+    await denied(updateDoc(ownedPost, { name: 'Changed author' }));
+    await updateDoc(ownedPost, { caption: 'Updated caption' });
+    assert.equal((await getDocFromServer(ownedPost)).data()?.caption, 'Updated caption');
+    await deleteDoc(ownedPost);
+    assert.equal((await getDocFromServer(ownedPost)).exists(), false);
 
     const admin = client('tree-admin', true);
     const node = { name: 'Example relative', nameMl: '', branch: 'Example', generation: 1, parentIds: [], spouseId: null, accountUid: null };

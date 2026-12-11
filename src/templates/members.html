@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Members Area | Edathara Kudumbayogam</title>
     <meta name="description" content="Exclusive members area of Edathara Kudumbayogam.">
-    
+
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="logo.png">
 
@@ -13,13 +13,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
+
     <!-- Font Awesome for Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="member-profile-card.css">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    
+
     <!-- Tailwind Configuration -->
     <script>
         tailwind.config = {
@@ -43,7 +44,7 @@
         .hover-lift { transition: transform 0.3s ease, box-shadow 0.3s ease; }
         .hover-lift:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
         main { flex-grow: 1; }
-        
+
         /* Protection overlay until auth is resolved */
         #page-loader {
             position: fixed; inset: 0; background-color: #faf9f6; z-index: 9999;
@@ -54,6 +55,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icons/edathara-192.png">
     <script src="js/pwa.js" defer></script>
+    <script type="module" src="/js/family-language.js"></script>
 </head>
 <body class="text-gray-800 antialiased selection:bg-maroon selection:text-gold">
 
@@ -105,7 +107,7 @@
     </nav>
 
     <main class="pt-20 flex-grow flex flex-col">
-        <div class="bg-maroon text-white pt-16 pb-24 relative overflow-hidden">
+        <div id="member-welcome-banner" class="member-welcome-banner bg-maroon text-white pt-16 pb-24 relative overflow-hidden">
             <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#FFD700 1px, transparent 1px); background-size: 20px 20px;"></div>
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 fade-in">
                 <div>
@@ -116,7 +118,7 @@
                     <p class="text-maroon-200 mt-2 text-gold font-medium" id="user-email">Loading...</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-3">
-                    <div data-family-language-slot></div>
+
                     <button id="logout-btn" class="bg-white/10 hover:bg-white/20 border border-white/20 text-white px-5 py-2.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2 shadow-sm">
                         <i class="fa-solid fa-right-from-bracket"></i> Logout
                     </button>
@@ -163,7 +165,7 @@
                     </a>
                 </div>
             </div>
-            
+
             <div class="mt-8 bg-white border border-gray-100 shadow-sm rounded-xl p-6 flex flex-col md:flex-row items-center gap-6 relative">
                 <div class="w-24 h-24 rounded-full border-4 border-gray-50 bg-gray-100 flex-shrink-0 overflow-hidden shadow-inner">
                     <img id="profile-summary-photo" referrerpolicy="no-referrer" alt="Profile Photo" class="w-full h-full object-cover hidden">
@@ -174,6 +176,7 @@
                     <p class="text-maroon font-medium text-sm mt-1 flex items-center justify-center md:justify-start gap-1"><i class="fa-solid fa-code-branch"></i> <span id="profile-summary-branch">Loading...</span> Branch</p>
                     <p class="text-gray-500 text-sm mt-2 flex items-center justify-center md:justify-start gap-1"><i class="fa-solid fa-phone w-4"></i> <span id="profile-summary-phone">...</span></p>
                 </div>
+                <button id="view-member-profile" type="button" hidden class="rounded-lg border px-4 py-2.5 text-sm font-bold text-maroon">View profile and posts</button>
                 <button id="edit-profile-button" type="button" class="bg-gray-50 hover:bg-gray-100 border border-gray-200 text-gray-700 px-6 py-2.5 rounded-lg text-sm font-bold transition-all flex items-center gap-2 flex-shrink-0 mt-4 md:mt-0 shadow-sm hover:shadow">
                     <i class="fa-solid fa-user-pen"></i> Edit Profile
                 </button>
@@ -185,10 +188,19 @@
                 <a href="announcements.html" class="inline-flex items-center min-h-11 text-maroon underline">All announcements</a>
             </section>
             <div id="member-community" hidden class="mt-6 space-y-5">
-                <a id="family-chat-link" href="chat.html" class="flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-white px-4 py-3 font-semibold text-maroon shadow-sm hover:bg-amber-50 sm:px-6">
-                    <span><i class="fa-solid fa-comments mr-2" aria-hidden="true"></i> General family chat</span>
-                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                </a>
+                <section id="family-community-card" hidden aria-labelledby="family-community-title" class="rounded-2xl border border-amber-200 bg-amber-50 p-4 shadow-sm sm:p-6">
+                    <h2 id="family-community-title" class="text-xl font-bold text-maroon">Family Community</h2>
+                    <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                        <a href="chat.html?section=feed" class="flex min-h-14 items-center justify-between gap-3 rounded-xl bg-maroon px-4 py-3 font-semibold text-white shadow-sm hover:bg-red-900">
+                            <span><i class="fa-solid fa-images mr-2" aria-hidden="true"></i> Family posts</span>
+                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </a>
+                        <a href="chat.html" class="flex min-h-14 items-center justify-between gap-3 rounded-xl border border-amber-200 bg-white px-4 py-3 font-semibold text-maroon hover:bg-amber-100">
+                            <span><i class="fa-solid fa-comments mr-2" aria-hidden="true"></i> General family chat</span>
+                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </section>
                 <a href="important-dates.html" class="flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-white px-4 py-3 font-semibold text-maroon shadow-sm hover:bg-amber-50 sm:px-6">
                     <span><i class="fa-solid fa-cake-candles mr-2" aria-hidden="true"></i> Birthdays and important dates</span>
                     <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
@@ -205,7 +217,7 @@
                 <h3 class="text-lg font-bold text-gray-900"><i class="fa-solid fa-user-pen text-maroon mr-2"></i> Update Your Profile</h3>
                 <button onclick="document.getElementById('edit-profile-modal').classList.add('hidden')" class="text-gray-400 hover:text-gray-700 transition-colors w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-200"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
-            
+
             <div class="p-6 overflow-y-auto flex-grow custom-scrollbar">
                 <form id="edit-profile-form" class="space-y-6">
                     <div class="flex flex-col sm:flex-row gap-6">
@@ -221,7 +233,7 @@
                                 <input type="file" id="edit-photo" accept="image/jpeg,image/png,image/webp">
                             </label>
                         </div>
-                        
+
                         <div class="flex-grow grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div class="md:col-span-2">
                                 <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1">Full Name *</label>
@@ -317,6 +329,8 @@
                 <i class="fa-solid fa-shield-halved text-maroon"></i> Secure Members Area
             </div>
         </div>
+    <div data-family-language-slot></div>
+        <!-- Shared footer preferences -->
     </footer>
 
     <!-- Protected Route Logic -->

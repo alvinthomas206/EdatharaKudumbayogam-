@@ -59,13 +59,16 @@ async function existingChildren(id) {
 }
 
 export async function saveTreePerson(values) {
-    const { id, generation, parentId, spouseId } = values;
+    const { id, generation, parentId, spouseId, siblingOrder } = values;
     const name = values.name.trim();
     const nameMl = values.nameMl.trim();
     const branch = values.branch.trim();
     const email = normalizeMemberEmail(values.email);
     if (!name || !branch || !Number.isInteger(generation) || generation < 1 || generation > 12) {
         throw new Error('Enter a name, branch, and generation between 1 and 12.');
+    }
+    if (siblingOrder != null && (!Number.isInteger(siblingOrder) || siblingOrder < 1 || siblingOrder > 999)) {
+        throw new Error('Enter a sibling order between 1 and 999.');
     }
     if (email && !emailAddress.test(email)) throw new Error('Enter a valid account email without a slash.');
     const person = id ? personRef(id) : doc(collection(db, 'treePeople'));
@@ -114,8 +117,10 @@ export async function saveTreePerson(values) {
         const account = await accountForEmail(transaction, email, legacyUid);
         const accountUid = account?.uid ?? null;
         repairTreeListing(transaction, account);
+        const order = siblingOrder === undefined ? original?.siblingOrder : siblingOrder;
         transaction.set(person, {
             name, nameMl, branch, generation, parentIds, spouseId: spouseId || null, accountUid,
+            ...(order != null ? { siblingOrder: order } : {}),
             ...(original?.kinshipTerms ? { kinshipTerms: original.kinshipTerms } : {})
         });
         if (newSpouse && newSpouse.data().spouseId !== person.id) transaction.update(personRef(spouseId), { spouseId: person.id });

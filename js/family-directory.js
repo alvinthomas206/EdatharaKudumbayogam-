@@ -164,10 +164,6 @@ byId('directory-filters').addEventListener('submit', (event) => {
 byId('directory-previous').addEventListener('click', () => { page--; render(); });
 byId('directory-next').addEventListener('click', () => { page++; render(); });
 document.addEventListener('familylanguagechange', render);
-byId('mobile-menu-btn').addEventListener('click', (event) => {
-    const hidden = byId('mobile-menu').classList.toggle('hidden');
-    event.currentTarget.setAttribute('aria-expanded', String(!hidden));
-});
 for (const id of ['logout-btn-nav', 'logout-btn-mobile']) {
     byId(id)?.addEventListener('click', () => signOut(auth).catch(console.error));
 }

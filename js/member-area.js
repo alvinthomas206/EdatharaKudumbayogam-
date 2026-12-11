@@ -1,3 +1,4 @@
+import { memberProfileView } from './member-profile-view.js?v=20261202-profile-back';
 import { auth, db } from './firebase-config.js';
 import { cropProfilePhoto } from './profile-crop.js';
 import { readHomeMapInput } from './home-map.js';
@@ -21,6 +22,7 @@ const fields = {
     gender: 'gender', hometown: 'hometown', country: 'country', about: 'about'
 };
 let profile = null;
+let profileCards;
 let previewPhoto = '';
 let memberRequest = 0;
 function status(message, recovery = false) {
@@ -89,6 +91,9 @@ onAuthStateChanged(auth, async (user) => {
     const request = ++memberRequest;
     const community = byId('member-community');
     community.hidden = true;
+    byId('view-member-profile').hidden = true;
+    profileCards?.close();
+    profileCards = undefined;
     profile = null;
     if (!user) {
         location.replace('login.html');
@@ -102,8 +107,11 @@ onAuthStateChanged(auth, async (user) => {
         if (request !== memberRequest || auth.currentUser?.uid !== user.uid) return;
         profile = data;
         const fullAccess = canUseMemberTools(user, data, admin);
-        byId('family-chat-link').hidden = !fullAccess;
-        byId('family-chat-link').classList.toggle('flex', fullAccess);
+        if (fullAccess) {
+            profileCards = memberProfileView({ uid: user.uid, profile: data, admin, fullAccess });
+            byId('view-member-profile').hidden = false;
+        }
+        byId('family-community-card').hidden = !fullAccess;
         if (fullAccess || (data && data.membershipStatus !== 'declined')) {
             community.hidden = false;
         }
@@ -125,6 +133,11 @@ onAuthStateChanged(auth, async (user) => {
             document.querySelectorAll('.fade-in').forEach((element) => element.classList.add('visible'));
         }
     }
+});
+
+byId('view-member-profile').addEventListener('click', event => {
+    const user = auth.currentUser;
+    if (user) void profileCards?.open(user.uid, profile?.fullName || 'Family committee', { opener: event.currentTarget });
 });
 
 const imageInput = byId('edit-photo');

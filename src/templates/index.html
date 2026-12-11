@@ -126,9 +126,7 @@
         }
         #mobile-navigation { display: none; }
         #home-mobile-tools { display: contents; }
-        #home-language-slot #family-language { position: static; }
-        #home-language-slot:empty { display: none; }
-        @media (max-width: 1023px) {
+        @media (max-width: 1151px) {
             #navbar { position: fixed; inset: 0 0 auto; z-index: 50; }
             #home-navbar-row { display: flex; min-height: 5rem; align-items: center; justify-content: space-between; }
             #nav-brand { display: flex; align-items: center; gap: .5rem; }
@@ -166,6 +164,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icons/edathara-192.png">
     <script src="js/pwa.js" defer></script>
+    <script type="module" src="/js/family-language.js"></script>
 </head>
 <body class="text-gray-800 antialiased selection:bg-maroon selection:text-gold">
 
@@ -195,7 +194,6 @@
                 </div>
 
                 <div id="home-mobile-tools">
-                    <span id="home-language-slot"></span>
                     <details id="mobile-navigation" class="lg:hidden">
                         <summary id="mobile-menu-btn" aria-label="Menu"><span class="home-menu-icon" aria-hidden="true"></span><span class="home-menu-label">Menu</span></summary>
                         <div id="mobile-menu">
@@ -221,7 +219,7 @@
         <!-- 2. HERO SECTION -->
         <section id="home" class="relative min-h-[100svh] flex items-center justify-center overflow-hidden py-24">
             <!-- Background Image with Overlay -->
-            <div class="absolute inset-0 w-full h-full">
+            <div class="home-hero-media absolute inset-0 w-full h-full">
                 <img src="https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?q=80&w=2000&auto=format&fit=crop" alt="Kerala Backwaters" class="w-full h-full object-cover" />
                 <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-maroon/80"></div>
             </div>
@@ -315,9 +313,10 @@
 
             <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-gray-500">
                 <p>&copy; 2026 Edathara Kudumbayogam. All rights reserved.</p>
-                <p class="mt-2 md:mt-0">Designed with <i class="fa-solid fa-heart text-maroon mx-1" aria-hidden="true"></i><span class="sr-only">love</span> for the Family by <a class="font-semibold text-gold underline underline-offset-2 hover:text-white" href="https://alvinthomas206.vercel.app/">alvinthomas206</a></p>
             </div>
         </div>
+    <div data-family-language-slot></div>
+        <!-- Shared footer preferences -->
     </footer>
 
     <!-- Shared Auth State -->

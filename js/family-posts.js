@@ -1,8 +1,9 @@
+import { postLikes } from './profile-posts.js';
 import { auth, db } from './firebase-config.js';
 import { profileThumbnail } from './membership.js?v=20261202-chat';
 import {
-    addDoc, collection, deleteDoc, doc, getCountFromServer, getDocFromServer, getDocsFromServer, limit,
-    onSnapshot, orderBy, query, serverTimestamp, setDoc, startAfter
+    addDoc, collection, deleteDoc, doc, getDocsFromServer, limit,
+    onSnapshot, orderBy, query, serverTimestamp, startAfter, updateDoc, where
 } from '/vendor/firebase/firebase-firestore.js';
 
 const byId = (id) => document.getElementById(id);
@@ -11,6 +12,13 @@ const photoInput = postForm.elements.photo;
 const caption = postForm.elements.caption;
 const preview = byId('family-post-preview');
 const publish = postForm.querySelector('button');
+const ownPosts = byId('family-own-posts');
+const ownList = byId('family-own-list');
+const ownStatus = byId('family-own-status');
+const ownRefresh = byId('family-own-refresh');
+const ownMore = byId('family-own-more');
+let ownCursor;
+let ownLoading = false;
 const postStatus = byId('family-post-status');
 const feed = byId('family-feed-list');
 const feedStatus = byId('family-feed-status');
@@ -86,12 +94,19 @@ export function setPostsAccount(nextAccount, cards, published) {
     onPublished = published;
     replacePreview();
     postForm.reset();
+    ownPosts.hidden = !account;
+    ownList.replaceChildren();
+    ownStatus.textContent = '';
+    ownCursor = undefined;
+    ownLoading = false;
+    ownMore.hidden = true;
     photoInput.disabled = publish.disabled = !account;
     postStatus.textContent = '';
     resetFeed();
 }
 
 export function showPostsSection(section) {
+    if (section === 'create') void loadOwnPosts(true);
     if (section === 'feed' && !loaded) void loadPosts(true);
     if (section !== 'feed') closeComments();
 }
@@ -177,6 +192,107 @@ async function loadPosts(reset) {
 refresh.addEventListener('click', () => void loadPosts(true));
 more.addEventListener('click', () => void loadPosts(false));
 
+
+function ownPostCard(row, viewer) {
+    const post = row.data();
+    const card = make('article', '', 'community-post community-post-form community-own-card');
+    const image = make('img', '', 'community-preview');
+    image.src = post.image;
+    image.alt = 'Your shared photo';
+    image.loading = 'lazy';
+    const text = make('p', post.caption || 'No caption', 'community-own-caption');
+    const form = make('form');
+    form.hidden = true;
+    const input = make('textarea');
+    input.maxLength = 800;
+    input.rows = 3;
+    input.setAttribute('aria-label', 'Post caption');
+    const save = make('button', 'Save caption', 'community-primary');
+    save.type = 'submit';
+    const cancel = button('Cancel', () => { form.hidden = true; edit.focus(); });
+    form.append(input, save, cancel);
+    const edit = button('Edit caption', () => {
+        input.value = post.caption;
+        form.hidden = false;
+        input.focus();
+    });
+    const feedback = make('p', '', 'community-post-feedback');
+    feedback.setAttribute('role', 'status');
+
+    async function changePost(operation, message) {
+        if (!isCurrent(viewer)) return;
+        save.disabled = edit.disabled = remove.disabled = true;
+        feedback.textContent = '';
+        try {
+            await operation();
+            if (isCurrent(viewer)) {
+                resetFeed();
+                feedback.textContent = message;
+            }
+        } catch {
+            if (isCurrent(viewer)) feedback.textContent = 'Could not update your post. Try again.';
+            throw new Error('Post update failed');
+        } finally {
+            save.disabled = edit.disabled = remove.disabled = false;
+        }
+    }
+
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        const value = input.value.trim();
+        try {
+            await changePost(() => updateDoc(row.ref, { caption: value }), 'Caption saved.');
+            post.caption = value;
+            text.textContent = value || 'No caption';
+            form.hidden = true;
+            edit.focus();
+        } catch { /* Feedback stays beside the form. */ }
+    });
+    const remove = button('Delete post', async () => {
+        if (!isCurrent(viewer) || !window.confirm('Delete this post permanently?')) return;
+        try {
+            await changePost(() => deleteDoc(row.ref), 'Post deleted.');
+            if (!isCurrent(viewer)) return;
+            card.remove();
+            ownStatus.textContent = 'Post deleted.';
+            ownRefresh.focus();
+        } catch { /* Feedback stays beside the post. */ }
+    });
+    const actions = make('div', '', 'community-feed-tools');
+    actions.append(edit, remove);
+    const details = make('div', '', 'community-own-details');
+    const date = timeLabel(post.createdAt);
+    if (date) details.append(make('small', date));
+    details.append(text, actions);
+    card.append(image, details, form, feedback);
+    return card;
+}
+
+async function loadOwnPosts(reset) {
+    const viewer = account;
+    if (!isCurrent(viewer) || ownLoading) return;
+    ownLoading = ownRefresh.disabled = ownMore.disabled = true;
+    ownStatus.textContent = 'Loading your posts…';
+    try {
+        const constraints = [where('uid', '==', viewer.uid)];
+        if (!reset && ownCursor) constraints.push(startAfter(ownCursor));
+        const snapshot = await getDocsFromServer(query(posts, ...constraints, limit(pageSize)));
+        if (!isCurrent(viewer)) return;
+        if (reset) ownList.replaceChildren();
+        ownList.append(...snapshot.docs.map(row => ownPostCard(row, viewer)));
+        ownCursor = snapshot.docs.at(-1);
+        ownMore.hidden = snapshot.size < pageSize;
+        ownStatus.textContent = ownList.childElementCount ? '' : 'You haven’t posted yet.';
+    } catch {
+        if (isCurrent(viewer)) ownStatus.textContent = 'Could not load your posts. Try refreshing.';
+    } finally {
+        if (isCurrent(viewer)) ownLoading = ownRefresh.disabled = ownMore.disabled = false;
+    }
+}
+
+ownRefresh.addEventListener('click', () => void loadOwnPosts(true));
+ownMore.addEventListener('click', () => void loadOwnPosts(false));
+
 function postCard(id, post, viewer) {
     const card = make('article', '', 'community-post');
     const header = make('header', '', 'community-post-header');
@@ -208,61 +324,8 @@ function postCard(id, post, viewer) {
     if (post.caption) card.append(make('p', post.caption, 'community-caption'));
     const actions = make('div', '', 'community-post-actions');
     const postRef = doc(posts, id);
-    const likes = collection(postRef, 'likes');
-    const ownLike = doc(likes, viewer.uid);
-    let liked = false;
-    const like = button('Like', async () => {
-        if (!isCurrent(viewer) || like.disabled) return;
-        like.disabled = true;
-        indicator.textContent = '';
-        try {
-            if (liked) await deleteDoc(ownLike);
-            else await setDoc(ownLike, { createdAt: serverTimestamp() });
-            liked = !liked;
-            renderLike();
-            await loadLikeCount();
-        } catch {
-            if (isCurrent(viewer)) indicator.textContent = 'Could not update the like.';
-        } finally {
-            if (isCurrent(viewer)) like.disabled = false;
-        }
-    });
-    const count = make('span');
-    const indicator = make('span', '', 'community-post-feedback');
-    indicator.setAttribute('role', 'status');
-    like.disabled = true;
-
-    function renderLike() {
-        like.textContent = liked ? 'Liked' : 'Like';
-        like.setAttribute('aria-pressed', String(liked));
-    }
-
-    async function loadLikeCount() {
-        try {
-            const snapshot = await getCountFromServer(likes);
-            if (!isCurrent(viewer)) return;
-            const number = snapshot.data().count;
-            count.textContent = number === 1 ? '1 like' : number + ' likes';
-        } catch {
-            if (isCurrent(viewer)) count.textContent = '';
-        }
-    }
-
-    async function prepareLike() {
-        try {
-            liked = (await getDocFromServer(ownLike)).exists();
-            if (!isCurrent(viewer)) return;
-            renderLike();
-            like.disabled = false;
-            await loadLikeCount();
-        } catch {
-            if (isCurrent(viewer)) indicator.textContent = 'Likes are unavailable.';
-        }
-    }
-
-    renderLike();
-    void prepareLike();
-    actions.append(like, count, button('Comments', () => openComments(postRef, post, viewer)), indicator);
+    const likes = postLikes(postRef, viewer.uid, (uid, name, opener) => profileCards?.open(uid, name, { opener }));
+    actions.append(likes, button('Comments', () => openComments(postRef, post, viewer)));
     card.append(actions);
     return card;
 }
